@@ -1,0 +1,26 @@
+[
+  {
+    "file": "runs-fix_pipeline.csv",
+    "sha256": "eb69ba263545f3deef069fddf8624860ca996a2f69788f7ac75c41950d6d72a7"
+  },
+  {
+    "file": "runs-heuristic_cue.csv",
+    "sha256": "1ca06a48a2cd8a07422abdc7eee6c80638dd5365725e2377b2b950d0427811ee"
+  },
+  {
+    "file": "runs-budget_aware_greedy.csv",
+    "sha256": "abc8fd1c3a5023a9369de6d46343329323c82902272402dfbe3c54b1dee6a7f9"
+  },
+  {
+    "file": "runs-adaptive_contextual.csv",
+    "sha256": "0a47e7f7e960711ac2c4fe4d477ddc25a8a5bfd710260008c4707aa64beb9a67"
+  },
+  {
+    "file": "runs-adaptive_full_budget.csv",
+    "sha256": "f88e6e165a9301a0735d3cb16aa61747ede5860a67206b195626b62de2966fe8"
+  },
+  {
+    "file": "runs-random_uniform.csv",
+    "sha256": "62a6b916ed9ebdd48abac20f3ac07f723fdf9e47a5c81510037955fb7079a2fc"
+  }
+]

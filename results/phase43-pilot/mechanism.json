@@ -1,0 +1,71 @@
+{
+  "tasks": 100,
+  "seeds": [
+    0,
+    1
+  ],
+  "cells": {
+    "V0_C0": {
+      "events": {
+        "check_called": 200,
+        "check_result": 200
+      },
+      "check_value_distribution": {
+        "1": 22,
+        "2": 38,
+        "3": 46,
+        "4": 52,
+        "5": 42
+      },
+      "mean_J": 0.14079,
+      "mean_compute": 10.01
+    },
+    "V0_C1": {
+      "events": {
+        "check_called": 200,
+        "check_result": 200
+      },
+      "check_value_distribution": {
+        "1": 22,
+        "2": 38,
+        "3": 46,
+        "4": 52,
+        "5": 42
+      },
+      "mean_J": 0.24721,
+      "mean_compute": 8.99
+    },
+    "V1_C0": {
+      "events": {
+        "check_called": 200,
+        "check_result": 200,
+        "decision_stop": 94
+      },
+      "check_value_distribution": {
+        "1": 22,
+        "2": 38,
+        "3": 46,
+        "4": 52,
+        "5": 42
+      },
+      "mean_J": 0.12802,
+      "mean_compute": 5.38
+    },
+    "V1_C1": {
+      "events": {
+        "check_called": 200,
+        "check_result": 200,
+        "decision_stop": 94
+      },
+      "check_value_distribution": {
+        "1": 22,
+        "2": 38,
+        "3": 46,
+        "4": 52,
+        "5": 42
+      },
+      "mean_J": 0.191525,
+      "mean_compute": 4.975
+    }
+  }
+}

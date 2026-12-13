@@ -1,0 +1,331 @@
+{
+  "config_hash": "affda3799486c3546cc13e2572d87dd8cc56f963695112277cb83f5a4e8f9ab4",
+  "raw": {
+    "schema_version": "0.1",
+    "meta": {
+      "name": "ccse-v0",
+      "description": "能力链合成环境 v0：隐藏需求链 + 噪声线索 + 抽象计量",
+      "created": "2026-10",
+      "calibration_status": "calibrated",
+      "calibration_note": "阶段 1 校准记录（2026-10，仅 dev，400 任务 × 种子 0..4，配置哈希 2a8b5831…）： fix_pipeline SR=0.198、heuristic_cue SR=0.432、budget_aware_greedy SR=0.425、 random_uniform SR=0.081、adaptive（5000 episodes, lr=0.1）SR=0.457、oracle SR=0.965； 解析头寸 H_SR=+0.436（bootstrap 95% CI [0.392, 0.481]，400 任务）。 落点满足 02 §7 的「SR ∈ [0.15,0.85]」（随机臂按设计更低）与理论 §8 的头寸准入。 相对初值的改动只有两处，都不是为了抬高指标：max_calls 由 2/1 改为 12（= compute_units， 使预言机 DP 精确），以及任务生成改为「依赖先现」（否则带依赖的子任务在该语义下不可完成）。 alpha/gamma/cue_accuracy 等难度参数**未**调整。test 划分尚未使用。\n",
+      "phase3b_split": "test3"
+    },
+    "capabilities": [
+      {
+        "name": "retrieve",
+        "kind": "retrieve",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 2.6,
+        "gamma": 0.3,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "plan",
+        "kind": "plan",
+        "cost": 2,
+        "latency_ticks": 2,
+        "alpha": 2.2,
+        "gamma": 0.35,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "reason",
+        "kind": "reason",
+        "cost": 2,
+        "latency_ticks": 2,
+        "alpha": 2.4,
+        "gamma": 0.35,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "verify",
+        "kind": "verify",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 3.0,
+        "gamma": 0.25,
+        "deps": [
+          "reason"
+        ],
+        "max_calls": 12
+      },
+      {
+        "name": "memory",
+        "kind": "memory",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 2.8,
+        "gamma": 0.3,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "tool",
+        "kind": "tool",
+        "cost": 3,
+        "latency_ticks": 3,
+        "alpha": 1.8,
+        "gamma": 0.45,
+        "deps": [
+          "plan"
+        ],
+        "max_calls": 12
+      }
+    ],
+    "tasks": {
+      "difficulty_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "difficulty_weights": [
+        0.15,
+        0.2,
+        0.25,
+        0.22,
+        0.18
+      ],
+      "chain_length": {
+        "base": 1,
+        "per_levels": 2,
+        "max": 3
+      },
+      "cue_accuracy": 0.8,
+      "difficulty_noise": 0,
+      "horizon": {
+        "base": 6,
+        "per_difficulty": 1
+      },
+      "feedback": "binary"
+    },
+    "budget": {
+      "scale": 1.0,
+      "compute_units": 12,
+      "module_calls": 8,
+      "tool_calls": 2,
+      "memory_slots": 4,
+      "interactions": 0,
+      "ticks_cap": null
+    },
+    "structure": {
+      "capability_count": 6
+    },
+    "splits": {
+      "dev": {
+        "size": 400,
+        "seed_base": 110000
+      },
+      "val": {
+        "size": 600,
+        "seed_base": 220000
+      },
+      "test": {
+        "size": 500,
+        "seed_base": 330000
+      },
+      "test3": {
+        "size": 500,
+        "seed_base": 440000
+      }
+    },
+    "nonstationarity": {
+      "mode": "stationary",
+      "switch_every_tasks": 50,
+      "drift": "cue_permutation",
+      "difficulty_shift": 0,
+      "budget_factor": 1.0
+    },
+    "utility": {
+      "lambda_c": 0.02,
+      "lambda_l": 0.001,
+      "lambda_f": 0.1
+    }
+  },
+  "prereg": {
+    "frozen": false,
+    "status": "draft_pending_pilot",
+    "primary_endpoint": "mean_J",
+    "primary_contrasts": [
+      "interaction_cue_vs_difficulty",
+      "interaction_cue_vs_budget"
+    ],
+    "direction": "交互 < 0 表示 cue 漂移下「在线−冻结」的差小于对照漂移（即适应收益在 cue 下更大）",
+    "delta_min_interaction": 0.02,
+    "delta_eq_interaction": 0.01,
+    "alpha": 0.05,
+    "power": 0.8,
+    "inference_unit": "seed",
+    "n_seeds": 102,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101
+    ]
+  },
+  "selected_configs": {
+    "fix_pipeline": {
+      "pipeline": [
+        "retrieve",
+        "plan",
+        "reason"
+      ],
+      "depth": 3
+    },
+    "heuristic_cue": {
+      "cue_threshold": 0.25,
+      "add_verify_at_difficulty": 5
+    },
+    "budget_aware_greedy": {
+      "risk_aversion": 0.25,
+      "min_expected_gain": 0.05
+    },
+    "adaptive_contextual": {
+      "learning_rate": 0.1,
+      "l2": 0.0,
+      "max_depth": 2,
+      "feature_mode": "basic"
+    },
+    "adaptive_full_budget": {
+      "learning_rate": 0.05,
+      "l2": 0.01,
+      "max_depth": 2,
+      "feature_mode": "basic"
+    }
+  },
+  "patterns": {
+    "cue_mapping": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "cue_permutation",
+      "difficulty_shift": 0,
+      "budget_factor": 1.0
+    },
+    "difficulty": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "difficulty_shift",
+      "difficulty_shift": 1,
+      "budget_factor": 1.0
+    },
+    "budget": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "budget_shift",
+      "difficulty_shift": 0,
+      "budget_factor": 0.6
+    }
+  },
+  "split": "dev",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
+}

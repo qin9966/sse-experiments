@@ -1,0 +1,82 @@
+{
+  "run_id": "run",
+  "split": "dev",
+  "config_hash": "b3c8a77878f6f53b3e0177cba2970fe2cc11e3e76264bd75ef02b3acae265132",
+  "n_seeds": 8,
+  "conditions": [
+    "available",
+    "shuffled",
+    "masked"
+  ],
+  "pattern": {
+    "mode": "periodic_switch",
+    "switch_every_tasks": 40,
+    "drift": "cue_permutation",
+    "difficulty_shift": 0,
+    "budget_factor": 1.0
+  },
+  "per_condition_diff": {
+    "available": {
+      "mean": 0.01733687499999999,
+      "lo": 0.0016190624999999764,
+      "hi": 0.03177679687499999,
+      "n": 8
+    },
+    "shuffled": {
+      "mean": 0.0156128125,
+      "lo": -0.0006840624999999954,
+      "hi": 0.031011195312499993,
+      "n": 8
+    },
+    "masked": {
+      "mean": 0.022335937499999993,
+      "lo": 0.011019624999999965,
+      "hi": 0.03543062499999998,
+      "n": 8
+    }
+  },
+  "interactions": {
+    "available_vs_masked": {
+      "estimate": {
+        "mean": -0.004999062500000002,
+        "lo": -0.02272282812500003,
+        "hi": 0.0108671875,
+        "n": 8
+      },
+      "p": 0.6645335466453355,
+      "sd": 0.02611845215064507
+    },
+    "available_vs_shuffled": {
+      "estimate": {
+        "mean": 0.0017240624999999912,
+        "lo": -0.007214789062499983,
+        "hi": 0.01004187499999996,
+        "n": 8
+      },
+      "p": 0.7097290270972902,
+      "sd": 0.013304674322093106
+    }
+  },
+  "prereg": {
+    "frozen": false,
+    "status": "draft_pending_pilot",
+    "primary_endpoint": "mean_J",
+    "primary_contrasts": [
+      "interaction_available_vs_masked",
+      "interaction_available_vs_shuffled"
+    ],
+    "direction": "交互 > 0 表示反馈可用时在线更新收益更大",
+    "delta_min_interaction": 0.02,
+    "delta_eq_interaction": 0.01,
+    "alpha": 0.05,
+    "power": 0.8,
+    "inference_unit": "seed",
+    "n_seeds": null,
+    "seeds": []
+  },
+  "power": {
+    "n_significance": 14,
+    "n_tost": 43,
+    "n_seeds": 52
+  }
+}

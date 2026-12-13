@@ -1,0 +1,229 @@
+{
+  "config_hash": "ec1765d879243c2eeb42162568d5c270eb3030fc23ccc4ffe7d425f863015987",
+  "raw": {
+    "schema_version": "0.1",
+    "meta": {
+      "name": "ccse-v0",
+      "description": "能力链合成环境 v0：隐藏需求链 + 噪声线索 + 抽象计量",
+      "created": "2026-10",
+      "calibration_status": "calibrated",
+      "calibration_note": "阶段 1 校准记录（2026-10，仅 dev，400 任务 × 种子 0..4，配置哈希 2a8b5831…）： fix_pipeline SR=0.198、heuristic_cue SR=0.432、budget_aware_greedy SR=0.425、 random_uniform SR=0.081、adaptive（5000 episodes, lr=0.1）SR=0.457、oracle SR=0.965； 解析头寸 H_SR=+0.436（bootstrap 95% CI [0.392, 0.481]，400 任务）。 落点满足 02 §7 的「SR ∈ [0.15,0.85]」（随机臂按设计更低）与理论 §8 的头寸准入。 相对初值的改动只有两处，都不是为了抬高指标：max_calls 由 2/1 改为 12（= compute_units， 使预言机 DP 精确），以及任务生成改为「依赖先现」（否则带依赖的子任务在该语义下不可完成）。 alpha/gamma/cue_accuracy 等难度参数**未**调整。test 划分尚未使用。\n",
+      "phase3_variant": "phase3-test"
+    },
+    "capabilities": [
+      {
+        "name": "retrieve",
+        "kind": "retrieve",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 2.6,
+        "gamma": 0.3,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "plan",
+        "kind": "plan",
+        "cost": 2,
+        "latency_ticks": 2,
+        "alpha": 2.2,
+        "gamma": 0.35,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "reason",
+        "kind": "reason",
+        "cost": 2,
+        "latency_ticks": 2,
+        "alpha": 2.4,
+        "gamma": 0.35,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "verify",
+        "kind": "verify",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 3.0,
+        "gamma": 0.25,
+        "deps": [
+          "reason"
+        ],
+        "max_calls": 12
+      },
+      {
+        "name": "memory",
+        "kind": "memory",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 2.8,
+        "gamma": 0.3,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "tool",
+        "kind": "tool",
+        "cost": 3,
+        "latency_ticks": 3,
+        "alpha": 1.8,
+        "gamma": 0.45,
+        "deps": [
+          "plan"
+        ],
+        "max_calls": 12
+      }
+    ],
+    "tasks": {
+      "difficulty_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "difficulty_weights": [
+        0.15,
+        0.2,
+        0.25,
+        0.22,
+        0.18
+      ],
+      "chain_length": {
+        "base": 1,
+        "per_levels": 2,
+        "max": 3
+      },
+      "cue_accuracy": 0.8,
+      "difficulty_noise": 0,
+      "horizon": {
+        "base": 6,
+        "per_difficulty": 1
+      },
+      "feedback": "binary"
+    },
+    "budget": {
+      "scale": 1.0,
+      "compute_units": 12,
+      "module_calls": 8,
+      "tool_calls": 2,
+      "memory_slots": 4,
+      "interactions": 0,
+      "ticks_cap": null
+    },
+    "structure": {
+      "capability_count": 6
+    },
+    "splits": {
+      "dev": {
+        "size": 400,
+        "seed_base": 110000
+      },
+      "val": {
+        "size": 600,
+        "seed_base": 220000
+      },
+      "test": {
+        "size": 500,
+        "seed_base": 330000
+      }
+    },
+    "nonstationarity": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "difficulty_shift",
+      "difficulty_shift": 1
+    },
+    "utility": {
+      "lambda_c": 0.02,
+      "lambda_l": 0.001,
+      "lambda_f": 0.1
+    }
+  },
+  "utility": {
+    "lambda_c": 0.02,
+    "lambda_l": 0.001,
+    "lambda_f": 0.1
+  },
+  "prereg": {
+    "frozen": true,
+    "status": "frozen",
+    "frozen_at": "2026-10-22",
+    "primary_endpoint": "mean_J",
+    "primary_contrast": "online_minus_frozen",
+    "direction": "online 的序列平均 J 更高（差值 > 0）",
+    "delta_min_j": 0.02,
+    "delta_eq_j": 0.01,
+    "alpha": 0.05,
+    "power": 0.8,
+    "inference_unit": "seed",
+    "n_seeds": 26,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "freeze_note": "冻结于 2026-10-22、test 之前。三项由用户批准的决定： (1) 主要终点在 pilot 后由「切换后损失」改为「序列平均 J」——因为损失与臂自身水平\n    相关，会把「学得更好」判成「更差」；此改动发生在看到 pilot 符号之后，特此披露；\n(2) 不重新调参，在线/冻结共享阶段 2 主臂超参数与同一初始 θ，保证更新是唯一差别； (3) 确认性漂移模式 difficulty_shift(+1)/40 为开发阶段从未使用的留出模式。\n"
+  },
+  "selected_configs": {
+    "fix_pipeline": {
+      "pipeline": [
+        "retrieve",
+        "plan",
+        "reason"
+      ],
+      "depth": 3
+    },
+    "heuristic_cue": {
+      "cue_threshold": 0.25,
+      "add_verify_at_difficulty": 5
+    },
+    "budget_aware_greedy": {
+      "risk_aversion": 0.25,
+      "min_expected_gain": 0.05
+    },
+    "adaptive_contextual": {
+      "learning_rate": 0.1,
+      "l2": 0.0,
+      "max_depth": 2,
+      "feature_mode": "basic"
+    },
+    "adaptive_full_budget": {
+      "learning_rate": 0.05,
+      "l2": 0.01,
+      "max_depth": 2,
+      "feature_mode": "basic"
+    }
+  },
+  "pattern": {
+    "mode": "periodic_switch",
+    "switch_every_tasks": 40,
+    "drift": "difficulty_shift",
+    "difficulty_shift": 1
+  }
+}

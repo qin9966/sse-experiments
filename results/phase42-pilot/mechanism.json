@@ -1,0 +1,65 @@
+{
+  "tasks": 60,
+  "cells": {
+    "V0_C0": {
+      "verify_events": 0,
+      "branches": {},
+      "J": 0.19525000000000006,
+      "changed": 0
+    },
+    "V0_C1": {
+      "verify_events": 0,
+      "branches": {},
+      "J": 0.26614166666666667,
+      "changed": 0
+    },
+    "V1a_C0": {
+      "verify_events": 114,
+      "branches": {
+        "retry_alt": 114
+      },
+      "J": 0.20295,
+      "changed": 114
+    },
+    "V1a_C1": {
+      "verify_events": 110,
+      "branches": {
+        "retry_alt": 110
+      },
+      "J": 0.23665833333333333,
+      "changed": 110
+    },
+    "V1b_C0": {
+      "verify_events": 114,
+      "branches": {
+        "retry_alt": 114
+      },
+      "J": 0.20295,
+      "changed": 114
+    },
+    "V1b_C1": {
+      "verify_events": 110,
+      "branches": {
+        "retry_alt": 110
+      },
+      "J": 0.23665833333333333,
+      "changed": 110
+    },
+    "V2_C0": {
+      "verify_events": 114,
+      "branches": {
+        "retry_alt": 114
+      },
+      "J": 0.20295,
+      "changed": 114
+    },
+    "V2_C1": {
+      "verify_events": 110,
+      "branches": {
+        "retry_alt": 110
+      },
+      "J": 0.23665833333333333,
+      "changed": 110
+    }
+  }
+}

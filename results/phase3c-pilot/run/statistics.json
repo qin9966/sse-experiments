@@ -1,0 +1,70 @@
+{
+  "run_id": "pilot.json",
+  "split": "dev",
+  "config_hash": "af867f126657aca3f67e7e157bb8be7263696a1c7fbee1d947e99853544dc831",
+  "n_seeds": 5,
+  "n_tasks": 400,
+  "pattern": {
+    "mode": "periodic_switch",
+    "switch_every_tasks": 40,
+    "drift": "cue_permutation",
+    "difficulty_shift": 0,
+    "budget_factor": 1.0
+  },
+  "masks": {
+    "full": [],
+    "masked": [
+      "cues"
+    ]
+  },
+  "per_condition_diff": {
+    "full": {
+      "mean": 0.023500499999999994,
+      "lo": 0.00019949999999999967,
+      "hi": 0.043272499999999985,
+      "n": 5
+    },
+    "masked": {
+      "mean": 0.022091499999999986,
+      "lo": 0.008685999999999977,
+      "hi": 0.0333855,
+      "n": 5
+    }
+  },
+  "interaction": {
+    "estimate": {
+      "mean": -0.0014090000000000075,
+      "lo": -0.026012999999999998,
+      "hi": 0.023194999999999983,
+      "n": 5
+    },
+    "p": 0.8734126587341265,
+    "tost": {
+      "lo90": -0.021658499999999997,
+      "hi90": 0.018840499999999982,
+      "equivalent": false
+    },
+    "sd": 0.031038246295900792
+  },
+  "prereg": {
+    "frozen": false,
+    "status": "draft_pending_pilot",
+    "primary_endpoint": "mean_J",
+    "primary_contrasts": [
+      "interaction_mask_vs_full"
+    ],
+    "direction": "交互 > 0 表示遮蔽难度特征后在线更新的收益更大（机制假说）",
+    "delta_min_interaction": 0.02,
+    "delta_eq_interaction": 0.01,
+    "alpha": 0.05,
+    "power": 0.8,
+    "inference_unit": "seed",
+    "n_seeds": null,
+    "seeds": []
+  },
+  "power": {
+    "n_significance": 19,
+    "n_tost": 60,
+    "n_seeds": 72
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "n_stratum": 122,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "classes": {
+    "invoked_failed": {
+      "n": 171,
+      "mean_compute": 3.186885245901648,
+      "mean_calls": 0.3786885245901634,
+      "mean_matched": 0.0934426229508196
+    },
+    "never_invoked": {
+      "n": 281,
+      "mean_compute": 4.1540983606557464,
+      "mean_calls": 0.0,
+      "mean_matched": 0.0
+    },
+    "success": {
+      "n": 104,
+      "mean_compute": 1.3295081967213116,
+      "mean_calls": 0.21147540983606553,
+      "mean_matched": 0.18032786885245902
+    },
+    "invoked_success_task_failed": {
+      "n": 54,
+      "mean_compute": 0.9606557377049175,
+      "mean_calls": 0.1475409836065573,
+      "mean_matched": 0.09508196721311467
+    }
+  }
+}

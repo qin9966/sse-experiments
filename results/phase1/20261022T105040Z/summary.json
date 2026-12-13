@@ -1,0 +1,83 @@
+{
+  "config_hash": "85c1699937ce2a608611ef87dfe48ce28a582ae03213d30de1757f0e7734d270",
+  "checks": {
+    "1_determinism": {
+      "ok": true,
+      "a": {
+        "policy": "heur",
+        "seed": 0,
+        "split": "dev",
+        "task_id": 0,
+        "difficulty": 1,
+        "chain_len": 1,
+        "success": 0,
+        "partial": 0.0,
+        "compute": 12,
+        "latency": 12,
+        "steps": 6,
+        "violations": 0,
+        "budget_utilization": 1.0,
+        "ticks": 12
+      }
+    },
+    "2_task_hash": {
+      "ok": true,
+      "hash": "1b644ab7df74097f0e97d221aa34e19fd04bac09429cab146bbce8f2d41f9cc2"
+    },
+    "3_oracle_dominates": {
+      "ok": true,
+      "failures": [],
+      "n_tasks": 50
+    },
+    "4_accounting": {
+      "ok": true,
+      "charged": 12,
+      "compute_used": 12,
+      "budget": 12
+    },
+    "5_no_leakage": {
+      "ok": false,
+      "n_actions": 1
+    },
+    "6_fixed_structure": {
+      "ok": true,
+      "skipped": "结构包含全部能力，无法测试"
+    },
+    "7_metric_recompute": {
+      "ok": true
+    },
+    "8_nonstationarity": {
+      "ok": false,
+      "chi2": 0.9553013327043284,
+      "df": 1,
+      "table": [
+        [
+          134,
+          66
+        ],
+        [
+          144,
+          56
+        ]
+      ],
+      "aligned_rate": [
+        0.33,
+        0.28
+      ]
+    },
+    "9_throughput": {
+      "ok": true,
+      "seconds": 0.14515590108931065,
+      "n_runs": 4000,
+      "runs_per_second": 27556.57861638642
+    },
+    "10_headroom": {
+      "oracle_SR": 0.9587925626631234,
+      "best_simple_SR": 0.5392377852549631,
+      "H_SR": 0.4195547774081602,
+      "lo": 0.3043456461357274,
+      "hi": 0.5373225138688561,
+      "n_tasks": 50
+    }
+  }
+}

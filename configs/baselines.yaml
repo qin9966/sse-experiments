@@ -1,0 +1,197 @@
+# 基线与调度臂定义（阶段 2–4 共用）
+#
+# 地位：本文件定义「有哪些策略、各自的可调参数、各自的调参网格」。
+#       各臂必须共用同一份预算（budget_source 指向 environment.yaml），
+#       且调参网格大小必须相同（docs/phase0/03 §3.2）。
+# 字段说明：docs/phase0/07-config-schema.md
+# 校验：python scripts/phase0/validate_configs.py
+#
+# 重要：oracle 不是基线。它知道隐藏需求链，只用于估计头寸（SSE_THEORY §8），
+#       不得出现在「SSE 打败了谁」的主对比表中。
+
+schema_version: "0.1"
+
+# 所有臂共用的资源预算：直接引用环境配置，禁止在臂内覆盖
+budget_source: "environment.yaml#/budget"
+observation_source: "environment.yaml#/tasks"
+feedback_source: "environment.yaml#/tasks/feedback"
+
+# 调参预算（各臂必须相同；见 docs/phase0/03 §3.2）
+tuning:
+  n_eval_max: 24            # 每臂最多评估 24 个配置
+  tasks_per_eval: 200       # 每个配置在 val 上评估 200 个任务
+  compute_units_per_task: "same_as_budget"   # 每次评估的预算与正式运行相同
+  selection_rule: "max_mean_J_on_val; tie_break=simpler"
+  split: val
+
+arms:
+  - id: fix_pipeline
+    label: "固定计算路径（π_fix）"
+    hypothesis_role: "H1 对照臂：不做调度"
+    scheduler: fixed
+    # 固定参数：与观测 x 无关
+    params:
+      pipeline: [retrieve, reason, verify]
+      depth: 1
+      stop_when_success_chain_complete: true
+    tuning_grid:
+      pipeline:
+        - [retrieve, reason, verify]
+        - [retrieve, reason]
+        - [reason, verify]
+        - [plan, reason, verify]
+        - [retrieve, plan, reason]
+        - [reason]
+        - [plan, reason]
+        - [retrieve, verify]
+      depth: [1, 2, 3]
+    n_configs: 24
+
+  - id: heuristic_cue
+    label: "线索阈值启发式（π_heur）"
+    hypothesis_role: "H1 强对照臂：简单但合理的调度"
+    scheduler: heuristic
+    params:
+      cue_threshold: 0.50
+      max_caps: 2
+      add_verify_at_difficulty: 4
+      order: "cost_ascending"
+    tuning_grid:
+      cue_threshold: [0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60]
+      add_verify_at_difficulty: [3, 4, 5]
+    n_configs: 24
+
+  - id: adaptive_contextual
+    label: "上下文自适应调度（π_ada，主臂：训练预算与简单臂调参等量）"
+    hypothesis_role: "H1 检验臂；阶段 4 的 Sch=1"
+    scheduler: adaptive
+    # 阶段 2 为「离线拟合 + 评估期冻结」：不含在线更新，避免混入演化维度
+    mode: offline_fit_freeze
+    # 训练预算：200 episode × 24 配置 = 4,800 次任务运行，与三个简单臂的
+    # 调参量（24 配置 × 200 任务 = 4,800）等量。这是「开发算力对齐」的主臂，
+    # 目的是把「调度机制」与「训练量」分开（见 docs/phase2/02-fairness-audit.md）。
+    training:
+      episodes: 200
+      split: val
+      budget_match: "24 configs × 200 episodes = simple arms' 24 × 200 task evals"
+    params:
+      model: "multinomial_logistic_policy"
+      learning_rate: 0.10
+      l2: 0.01
+      max_depth: 3
+      features: [difficulty_estimate, cues, remaining_compute, step_index, last_outcome]
+    tuning_grid:
+      learning_rate: [0.05, 0.10, 0.20]
+      l2: [0.0, 0.01]
+      max_depth: [2, 3]
+      feature_mode: [basic, with_last_outcome]
+    n_configs: 24
+
+  - id: adaptive_full_budget
+    label: "上下文自适应调度（敏感性臂：5000 episode 开发预算）"
+    hypothesis_role: >
+      不是主检验臂。它与主臂唯一差别是训练 episode 数（5000 vs 200），
+      用来回答「主臂的结论是否依赖训练量」。预先声明为敏感性分析，
+      不进入 H1 的确认性检验族。
+    scheduler: adaptive
+    mode: offline_fit_freeze
+    training:
+      episodes: 5000
+      split: val
+      budget_match: "5,000 episodes × 24 configs = 120,000 runs（24×简单臂调参量）"
+    params:
+      model: "multinomial_logistic_policy"
+      learning_rate: 0.10
+      l2: 0.01
+      max_depth: 3
+      features: [difficulty_estimate, cues, remaining_compute, step_index, last_outcome]
+    tuning_grid:
+      learning_rate: [0.05, 0.10, 0.20]
+      l2: [0.0, 0.01]
+      max_depth: [2, 3]
+      feature_mode: [basic, with_last_outcome]
+    n_configs: 24
+
+  - id: budget_aware_greedy
+    label: "资源感知贪心（预算感知基线）"
+    hypothesis_role: >
+      H1 的「有竞争力的简单替代方案」：规范 §6.4 要求比较「能够感知资源约束的基线」。
+      它不使用隐藏信息，也不在线学习；只用固定先验做「剩余预算是否仍够走完一条链」的可行性判断。
+    scheduler: heuristic
+    variant: budget_aware
+    params:
+      ordering: "expected_gain_per_cost"
+      risk_aversion: 0.5
+      min_expected_gain: 0.15
+      reserve_for_chain_completion: true
+    tuning_grid:
+      risk_aversion: [0.0, 0.25, 0.50, 0.75]
+      min_expected_gain: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+    n_configs: 24
+
+  - id: adaptive_frozen
+    label: "自适应调度（阶段 3 冻结对照组：同一初始策略，不更新）"
+    hypothesis_role: >
+      H2 的核心对照。与 adaptive_online 拥有完全相同的初始参数、特征、超参数与随机种子，
+      唯一差别是任务之间不根据反馈更新（E=0）。没有它就无法把「适应」与「初始策略」分开。
+    scheduler: adaptive
+    mode: offline_fit_freeze
+    training:
+      episodes: 200
+      split: val
+      budget_match: "与 adaptive_online 同一次训练得到的 θ 的副本"
+    params:
+      learning_rate: 0.10
+      l2: 0.0
+      max_depth: 2
+      feature_mode: with_last_outcome
+      online: false
+    tuning_grid:
+      learning_rate: [0.05, 0.10, 0.20]
+      l2: [0.0, 0.01]
+      max_depth: [2, 3]
+      feature_mode: [basic, with_last_outcome]
+    n_configs: 24
+
+  - id: adaptive_online
+    label: "自适应调度（阶段 3 在线组：任务间用反馈更新）"
+    hypothesis_role: "H2 的检验臂；E=1（参数跨任务持久，见 docs/phase0/05 §5）"
+    scheduler: adaptive
+    mode: online_update
+    training:
+      episodes: 200
+      split: val
+      budget_match: "与 adaptive_frozen 同一次训练得到的 θ"
+    params:
+      learning_rate: 0.10
+      l2: 0.0
+      max_depth: 2
+      feature_mode: with_last_outcome
+      online: true
+    tuning_grid:
+      learning_rate: [0.05, 0.10, 0.20]
+      l2: [0.0, 0.01]
+      max_depth: [2, 3]
+      feature_mode: [basic, with_last_outcome]
+    n_configs: 24
+
+  - id: random_uniform
+    label: "随机调度（π_rand）"
+    hypothesis_role: "噪声参照：任何真实增益都应显著优于它"
+    scheduler: random
+    params:
+      stop_prob: 0.25
+      max_caps: 3
+    tuning_grid:
+      stop_prob: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+      max_caps: [1, 2, 3, 4]
+    n_configs: 24
+
+# 特权参照：不参与主对比
+privileged:
+  - id: oracle
+    label: "预言机（π*）"
+    scheduler: oracle
+    notes: >
+      已知隐藏需求链，按「成功率最大、同成功率成本最小」求最优轨迹。
+      仅用于估计头寸 H_SR / H_J 与累积遗憾。不得作为「被击败的基线」写入结论。

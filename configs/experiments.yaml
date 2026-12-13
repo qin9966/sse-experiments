@@ -1,0 +1,795 @@
+# 实验定义与预注册（阶段 2–6）
+#
+# 地位：本文件是「实验控制条件」的唯一来源。一次正式运行只对应本文件里的一个
+#       `experiments.<id>` 块；运行后必须把该块的副本与配置哈希写入结果目录，
+#       不得回写修改本文件（新实验 = 新块 + 新预注册记录）。
+# 字段说明：docs/phase0/07-config-schema.md
+# 校验：python scripts/phase0/validate_configs.py
+
+schema_version: "0.1"
+
+# ---------------------------------------------------------------------------
+# 预注册：看数据之前冻结。frozen=true 之后任何改动都必须新建 phase 块。
+# 数值理由见 docs/phase0/04 §2.5 与 §5。
+# ---------------------------------------------------------------------------
+pre_registration:
+  frozen: true
+  status: frozen
+  frozen_at: "2026-10-22"
+  # 冻结前由用户批准的三项决定（look-at-pilot 之后确定，报告须披露）：
+  # 1) 限定对照用「优越性」判据：Holm 显著且 95% CI 下界 > 0，不套用 δ_min(J)；
+  # 2) δ_min(J)=0.05 维持不变（主要对照 +0.0725 已超过，无需改动）；
+  # 3) 5000 episode 的 adaptive_full_budget 只作描述性敏感性分析，不参与判定。
+  qualifying_criterion: superiority
+  freeze_note: >
+    本冻结发生在阶段 2 pilot（dev）之后、test 之前；三项决定均在 test 数据产生前写入。
+    限定对照的判据选择曾参考 pilot 的点估计（+0.0318），这一点在报告与本文档中披露。
+  alpha: 0.05
+  power: 0.80
+  inference_unit: seed
+  multiplicity_correction: holm
+  equivalence_method: tost_90ci
+  delta_min_sr: 0.02
+  delta_eq_sr: 0.01
+  delta_min_j: 0.05
+  delta_eq_j: 0.025
+  # ---- 主要终点与主要对照（阶段 2 审计后固定；feedback 要求事先指定）----
+  # H1 的字面主张是「资源约束下的整体效用」，因此主要终点取 E[J]；
+  # SR 是关键次要终点（不参与主判定，但若与 J 矛盾则把判定降级为「无定论」）。
+  primary_endpoint: E_J
+  key_secondary_endpoints: [SR, E_C, violation_rate]
+  primary_contrast: ada_minus_fix
+  qualifying_contrast: ada_minus_budget_aware
+  descriptive_contrast: ada_minus_heur
+  # 主推断单位是种子；样本量按 02 §4 的规则、用 pilot 的配对差估计重算：
+  # sd_j = 0.0228（主臂 vs 固定管线，10 种子）→ n_显著性=2、n_TOST=6 → 8；
+  # sd_sr = 0.0201 → n_TOST=25 → 30；n = ceil(1.2 × max(8, 30)) = 30。
+  # 冻结时须复核（见 docs/phase2/03-freeze-plan.md）。
+  n_seeds: 30
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+          12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+          24, 25, 26, 27, 28, 29]
+  # λ 扫描（用于帕累托前沿，不进主检验族）
+  lambda_c_sweep: [0.005, 0.01, 0.02, 0.05, 0.10]
+  splits: {tune: val, confirm: test}
+
+# ---------------------------------------------------------------------------
+# 开发预算（feedback §三.1 要求：执行预算、调参与训练成本必须分开说明）
+# 三个口径：执行预算（每任务，所有臂相同）、调参预算（每臂 24 配置 × 200 任务）、
+# 训练预算（仅自适应臂，单独披露；另设 compute-matched 敏感性臂）
+# ---------------------------------------------------------------------------
+development_budget:
+  execution: "environment.yaml#/budget"
+  tuning: "baselines.yaml#/tuning"
+  training:
+    adaptive_episodes_per_config: 200
+    episodes_rationale: >
+      主臂取 200 episode：24 配置 × 200 = 4,800 次任务运行，与三个简单臂的调参量
+      （24 配置 × 200 任务 = 4,800）等量。这样「自适应 vs 简单臂」的差异不能由训练算力解释。
+    full_episodes_per_config: 5000
+    full_episodes_rationale: >
+      敏感性臂保留 5000 episode（24 × 5000 = 120,000 次运行，约 25× 简单臂调参量），
+      用于回答「结论是否依赖训练量」。它不进入 H1 的确认性检验族。
+    tasks_per_episode: 1
+
+# ---------------------------------------------------------------------------
+# 阶段 2：能力—调度分离（H1）
+# 见 docs/phase0/02
+# ---------------------------------------------------------------------------
+experiments:
+  phase2_separation:
+    hypothesis: H1
+    controlled: {S: 0, Sch: varies, E: 0, nonstationarity: stationary}
+    arms: [fix_pipeline, heuristic_cue, budget_aware_greedy, adaptive_contextual,
+           adaptive_full_budget, random_uniform]
+    primary_outcomes: [J]
+    co_primary_outcomes: [SR]
+    secondary_outcomes: [E_C, cost_per_success, violation_rate, budget_utilization]
+    # 主臂 = adaptive_contextual（训练预算与简单臂调参等量）
+    adaptive_primary_arm: adaptive_contextual
+    adaptive_sensitivity_arm: adaptive_full_budget
+    contrasts:
+      - {name: "ada_minus_fix", arms: [adaptive_contextual, fix_pipeline]}
+      - {name: "ada_minus_heur", arms: [adaptive_contextual, heuristic_cue]}
+      - {name: "ada_minus_budget_aware", arms: [adaptive_contextual, budget_aware_greedy]}
+      - {name: "heur_minus_fix", arms: [heuristic_cue, fix_pipeline]}
+      - {name: "full_minus_fix", arms: [adaptive_full_budget, fix_pipeline]}
+    # 主检验族（确认性）：只含主要终点 J 上的两个对比，Holm(2)。
+    family:
+      - {name: "ada_minus_fix", outcomes: [J]}
+      - {name: "ada_minus_budget_aware", outcomes: [J]}
+    # 关键次要终点族（不参与主判定；用 Holm(2) 单独报告）
+    key_secondary_family:
+      - {name: "ada_minus_fix", outcomes: [SR]}
+      - {name: "ada_minus_budget_aware", outcomes: [SR]}
+    # 描述性对比与敏感性分析（预先声明，不进确认性族）
+    descriptive_contrasts: [ada_minus_heur, heur_minus_fix]
+    sensitivity_contrasts: [full_minus_fix]
+    tasks_per_seed: 500
+    gates:
+      env_smoke_passed: true      # docs/phase0/01 §6 全部断言
+      headroom_positive: true     # H_SR 的单侧 95% 下界 > 0（dev 种子）
+    strata_report: [difficulty, cue_accuracy]
+    split: test
+
+# ---------------------------------------------------------------------------
+# 阶段 3：非平稳下的自适应调度（H2）
+# ---------------------------------------------------------------------------
+  phase3_nonstationary:
+    hypothesis: H2
+    # E=1 是 online_update 的定义性后果（策略参数跨任务持久，见 SSE_THEORY §12 与 05 §5）。
+    # 因此阶段 3 的结论归因于「自适应系统」，不能单独归因给 Sch —— 此点必须在报告中写明。
+    # 按 feedback §五：核心对照是「冻结策略」——与在线组同一初始策略，唯一差别是是否更新。
+    controlled: {S: 0, Sch: 1, E: 1}
+    design:
+      unit: "一个 split 的任务序列（按 index 顺序执行；一个种子 = 一条序列）"
+      development_pattern:
+        mode: periodic_switch
+        switch_every_tasks: 50
+        drift: cue_permutation
+        difficulty_shift: 0
+      confirmatory_pattern:
+        mode: periodic_switch
+        switch_every_tasks: 40
+        drift: difficulty_shift
+        difficulty_shift: 1
+      held_out: "确认性运行使用开发阶段未出现的漂移类型（difficulty_shift）与周期（40）"
+    # 在线组与冻结组从同一次 val 训练得到的 θ 出发；其余臂与阶段 2 的冻结配置一致。
+    arms: [fix_pipeline, heuristic_cue, budget_aware_greedy, adaptive_frozen, adaptive_online]
+    # 主要终点：整个序列上的平均 J（「适应是否划算」）。
+    # 为什么不是「切换后损失」：pilot 显示该指标与臂自身的水平相关——学得越好的臂，
+    # 切换时从更高的 pre 掉下来，损失反而更大（见 docs/phase3/01-design.md §4）。
+    primary_endpoint: mean_J
+    primary_outcomes: [mean_J]
+    co_primary_outcomes: [recovery_time]
+    secondary_outcomes: [post_switch_loss, post_switch_utility, censoring_rate, forgetting,
+                         cumulative_J, utility_per_compute, E_C, SR]
+    contrasts:
+      - {name: "online_minus_frozen", arms: [adaptive_online, adaptive_frozen]}
+      - {name: "online_minus_fix", arms: [adaptive_online, fix_pipeline]}
+      - {name: "frozen_minus_fix", arms: [adaptive_frozen, fix_pipeline]}
+    family:
+      - {name: "online_minus_frozen", outcomes: [mean_J]}
+    metrics:
+      window: 20          # 切换后窗口
+      ref: 20             # 切换前参照窗口
+      recovery_window: 10 # 恢复判定的滚动窗口
+      recovery_step: 5    # 恢复判定的扫描步长（任务数）
+      recovery_epsilon: 0.02  # 恢复到 pre − eps 视为恢复
+    # 阶段 3 自己的预注册（阶段 2 的 pre_registration 已冻结，不能复用）
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-22"
+      primary_endpoint: mean_J
+      primary_contrast: online_minus_frozen
+      direction: "online 的序列平均 J 更高（差值 > 0）"
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      power: 0.80
+      inference_unit: seed
+      # pilot（dev，cue_permutation/50，5 种子）：sd(mean_J 差)=0.0183
+      # → n_显著性=7、n_TOST=21 → n = ceil(1.2 × 21) = 26
+      n_seeds: 26
+      seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+              12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+      freeze_note: >
+        冻结于 2026-10-22、test 之前。三项由用户批准的决定：
+        (1) 主要终点在 pilot 后由「切换后损失」改为「序列平均 J」——因为损失与臂自身水平
+            相关，会把「学得更好」判成「更差」；此改动发生在看到 pilot 符号之后，特此披露；
+        (2) 不重新调参，在线/冻结共享阶段 2 主臂超参数与同一初始 θ，保证更新是唯一差别；
+        (3) 确认性漂移模式 difficulty_shift(+1)/40 为开发阶段从未使用的留出模式。
+    tasks_per_seed: 500
+    gates: [env_smoke_passed, nonstationarity_sanity_passed]
+    split: test
+
+# ---------------------------------------------------------------------------
+# 阶段 3b：漂移类型 × 在线更新（直接检验交互，回应阶段 3 反馈 §五）
+# 三种漂移条件共享**同一批**任务（generator 的 pattern 参数），配对比较；
+# 使用全新 split test3，三种模式与 test3 都未在阶段 1–3 使用过。
+# ---------------------------------------------------------------------------
+  phase3b_drift_boundary:
+    hypotheses: [H2]
+    design:
+      kind: "3 drift types × {frozen, online}，配对（同一任务、同一初始 θ）"
+      patterns:
+        cue_mapping:
+          mode: periodic_switch
+          switch_every_tasks: 40
+          drift: cue_permutation
+          difficulty_shift: 0
+          budget_factor: 1.0
+        difficulty:
+          mode: periodic_switch
+          switch_every_tasks: 40
+          drift: difficulty_shift
+          difficulty_shift: 1
+          budget_factor: 1.0
+        budget:
+          mode: periodic_switch
+          switch_every_tasks: 40
+          drift: budget_shift
+          difficulty_shift: 0
+          budget_factor: 0.6
+      note: >
+        budget_shift 改变的是**环境提供的可用预算**（Task.budget_scale），不是系统自身的执行预算；
+        三种模式周期与切换频率相同，只有漂移类型不同。
+    new_split: {name: test3, size: 500, seed_base: 440000}
+    arms: [adaptive_frozen, adaptive_online, fix_pipeline]
+    primary_endpoint: mean_J
+    primary_outcomes: [mean_J]
+    co_primary_outcomes: [recovery_time]
+    secondary_outcomes: [post_switch_loss, censoring_rate, forgetting, cumulative_J,
+                         utility_per_compute, E_C, SR]
+    contrasts:
+      - {name: interaction_cue_vs_difficulty, form: difference_of_differences,
+         patterns: [cue_mapping, difficulty]}
+      - {name: interaction_cue_vs_budget, form: difference_of_differences,
+         patterns: [cue_mapping, budget]}
+      - {name: online_minus_frozen_cue, form: online_minus_frozen, patterns: [cue_mapping]}
+      - {name: online_minus_frozen_difficulty, form: online_minus_frozen, patterns: [difficulty]}
+      - {name: online_minus_frozen_budget, form: online_minus_frozen, patterns: [budget]}
+    family:
+      - {name: interaction_cue_vs_difficulty, outcomes: [mean_J]}
+      - {name: interaction_cue_vs_budget, outcomes: [mean_J]}
+    metrics:
+      window: 20
+      ref: 20
+      recovery_window: 10
+      recovery_step: 5
+      recovery_epsilon: 0.02
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-22"
+      primary_endpoint: mean_J
+      primary_contrasts: [interaction_cue_vs_difficulty, interaction_cue_vs_budget]
+      direction: "交互 < 0 表示 cue 漂移下「在线−冻结」的差小于对照漂移（即适应收益在 cue 下更大）"
+      delta_min_interaction: 0.02
+      delta_eq_interaction: 0.01
+      alpha: 0.05
+      power: 0.80
+      inference_unit: seed
+      freeze_note: >
+        冻结于 2026-10-22、test3 之前，三项由用户批准：按 3×2 配对设计、n_seeds=102、
+        全新 split test3。n 由 pilot 的交互 sd=0.037 推得（显著性 27、TOST 85、×1.2=102）。
+        披露：(1) 三种漂移与 test3 均为新条件，但 3b 的 difficulty 条件与阶段 3 的确认性条件
+        漂移参数相同而任务集不同，pilot 符号不同（+0.025 vs −0.0045），因此不能把阶段 3 的
+        零结果当作「难度平移型漂移」的稳定属性；(2) 不重新调参；(3) budget_shift 改变的是
+        环境可用预算（Task.budget_scale），不是系统执行预算。
+      # pilot（新配置版本 dev，3 模式 × 5 种子）：sd(交互)=max(0.037, 0.028)
+      # → n_显著性=27、n_TOST=85 → n = ceil(1.2 × 85) = 102
+      n_seeds: 102
+      seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+              12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+              24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+              36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+              48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+              60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+              72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
+              84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+              96, 97, 98, 99, 100, 101]
+    tasks_per_seed: 500
+    split: test3
+
+# ---------------------------------------------------------------------------
+# 阶段 3c：可观测性 × 在线更新（回应阶段 3b 反馈 §六）
+# 机制假说：当观测信息不足以判断环境状态时，在线更新的边际价值更高。
+# 操纵：把 difficulty_estimate 从观测中遮蔽（置常量 3），任务目标/难度/预算不变。
+# 漂移固定为 difficulty_shift(+1)/40；两种可观测性 × {冻结, 在线}，同一批任务。
+# ---------------------------------------------------------------------------
+  phase3c_observability:
+    hypotheses: [H2]
+    design:
+      kind: "2 observability × 2 update，配对（同一任务、同一初始 θ）"
+      drift:
+        mode: periodic_switch
+        switch_every_tasks: 40
+        drift: cue_permutation
+        difficulty_shift: 0
+        budget_factor: 1.0
+      observability:
+        full: {mask: []}
+        masked: {mask: [cues]}
+      rationale: >
+        漂移改变「线索→需求」的映射；遮蔽 cues 后，系统无法从观测判断当前需要哪种能力，
+        只能依赖执行反馈。这正是「结构提供的观测不足以支持正确调度」的操作化。
+        遮蔽只改观测，不改任务、奖励或预算。pilot 显示遮蔽 difficulty_estimate 是无效操纵
+        （训练后的 θ 在该特征上权重恰为 0），因此改用 cues。
+    new_split: {name: test4, size: 500, seed_base: 550000}
+    arms: [adaptive_frozen, adaptive_online, fix_pipeline]
+    primary_endpoint: mean_J
+    primary_outcomes: [mean_J]
+    co_primary_outcomes: [recovery_time]
+    secondary_outcomes: [post_switch_loss, censoring_rate, forgetting, cumulative_J,
+                         utility_per_compute, E_C, SR]
+    contrasts:
+      - {name: interaction_mask_vs_full, form: difference_of_differences,
+         conditions: [masked, full]}
+      - {name: online_minus_frozen_masked, form: online_minus_frozen, conditions: [masked]}
+      - {name: online_minus_frozen_full, form: online_minus_frozen, conditions: [full]}
+    family:
+      - {name: interaction_mask_vs_full, outcomes: [mean_J]}
+    metrics:
+      window: 20
+      ref: 20
+      recovery_window: 10
+      recovery_step: 5
+      recovery_epsilon: 0.02
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-22"
+      primary_endpoint: mean_J
+      primary_contrasts: [interaction_mask_vs_full]
+      direction: "交互 > 0 表示遮蔽 cues 后在线更新的收益更大（机制假说）"
+      delta_min_interaction: 0.02
+      delta_eq_interaction: 0.01
+      alpha: 0.05
+      power: 0.80
+      inference_unit: seed
+      # pilot（test4 配置的 dev，5 种子，每种子重置 θ）：sd(交互)=0.031
+      # → n_显著性=19、n_TOST=60 → n = ceil(1.2 × 60) = 72
+      n_seeds: 72
+      seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+              12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+              24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+              36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+              48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+              60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]
+      freeze_note: >
+        冻结于 2026-10-22、test4 之前，用户批准 3c：2 可观测性 × 2 更新条件、
+        遮蔽 cues、cue_permutation/40 漂移、全新划分 test4、n_seeds=72。
+        披露：(1) 最初拟遮蔽 difficulty_estimate，pilot 发现训练后 θ 在该特征上权重恰为 0，
+        操纵无效，故改用 cues（该特征权重最大），此改动发生在 test4 之前并记录；
+        (2) 3c 的每个种子都从同一初始 θ 重新开始（reset），修正了阶段 3/3b 中
+        θ 跨种子累积的缺陷（见 docs/phase3b/03-posthoc-audits.md）；
+        (3) 不重新调参。
+    tasks_per_seed: 500
+    split: test4
+
+# ---------------------------------------------------------------------------
+# 阶段 3d：反馈可学习性 × 在线更新（回应阶段 3c 反馈 §三）
+# 三种反馈条件共享同一批任务：可用 / 被打乱（信号在但与结果无关）/ 被遮蔽。
+# 主检验：在线收益在「可用」条件下是否大于「不可学/不可用」条件。
+# ---------------------------------------------------------------------------
+  phase3d_feedback_learnability:
+    hypotheses: [H2]
+    design:
+      drift:
+        mode: periodic_switch
+        switch_every_tasks: 40
+        drift: cue_permutation
+        difficulty_shift: 0
+        budget_factor: 1.0
+      feedback_conditions:
+        available: {}
+        shuffled: {shuffle: true}
+        masked: {mask: [last_outcome]}
+      note: >
+        shuffled 以 0.5 概率翻转反馈，边缘分布不变但切断与真实结果的关系；
+        masked 直接不提供反馈。两者都不改变任务、奖励或预算。
+      new_split: {name: test5, size: 500, seed_base: 660000}
+    arms: [adaptive_frozen, adaptive_online, fix_pipeline]
+    primary_endpoint: mean_J
+    primary_outcomes: [mean_J]
+    co_primary_outcomes: [recovery_time]
+    secondary_outcomes: [SR, E_C, utility_per_compute, censoring_rate, forgetting]
+    contrasts:
+      - {name: interaction_available_vs_masked, form: difference_of_differences,
+         conditions: [available, masked]}
+      - {name: interaction_available_vs_shuffled, form: difference_of_differences,
+         conditions: [available, shuffled]}
+    family:
+      - {name: interaction_available_vs_masked, outcomes: [mean_J]}
+      - {name: interaction_available_vs_shuffled, outcomes: [mean_J]}
+    metrics: {window: 20, ref: 20, recovery_window: 10, recovery_step: 5, recovery_epsilon: 0.02}
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-22"
+      primary_endpoint: mean_J
+      primary_contrast: interaction_available_vs_masked
+      key_secondary_contrast: interaction_available_vs_shuffled
+      direction: "交互 > 0 表示反馈可用时在线更新收益更大"
+      delta_min_interaction: 0.02
+      delta_eq_interaction: 0.01
+      alpha: 0.05
+      power: 0.80
+      inference_unit: seed
+      # pilot（test5 配置的 dev，8 种子）：sd(可用−遮蔽)=0.0261、sd(可用−打乱)=0.0133
+      # 保守取 sd=0.0261×1.25=0.0326、Holm α/2=0.025 → 显著性 21、TOST 67 → n=ceil(1.2×67)=81
+      n_seeds: 81
+      seeds: []
+      freeze_note: >
+        冻结于 2026-10-22、test5 之前。主对比＝可用−遮蔽；可用−打乱为关键次要对比（同样报告 Holm，
+        但主判定只用前者；若次要对比显著反向，则在结论句降级）。反馈打乱＝在最近 5 个反馈事件中
+        均匀随机抽取一个作为当前反馈（因果、在线）：保持局部边缘分布与时间结构，切断的是
+        「当前行动/状态→当前反馈」的对应关系，不保证切断长期依赖；它不是 0.5 翻转，也不声称
+        保持全局边缘分布。样本量由 8 种子 pilot 的 sd 保守放大 25% 后按 Holm(2) 的 α/2 重算。
+        运行量：确认性 6 个单元 × 81 × 500 = 243,000（若含 fix 描述性臂共 9 组合 = 364,500）。
+    tasks_per_seed: 500
+    split: test5
+
+# ---------------------------------------------------------------------------
+# 阶段 4：SSE 析因协同设计（H3）
+# 八配置标签沿用规范 §6.2；顺序 [S, Sch, E]
+# ---------------------------------------------------------------------------
+  phase_h5_stage_c1:
+  phase_h5_stage_c1:
+    hypothesis: H5
+    design: "N=4/7/9（多出能力为核心能力的同 kind 克隆：成本/alpha/gamma 相同）× 2（固定/自适应），同批任务、配对种子"
+    split: test16
+    new_split: {name: test16, size: 500, seed_base: 1900000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-26"
+      primary_endpoint: mean_J
+      primary_contrast: delta_trend
+      direction: "趋势 < 0：能力数量增加带来选择负担"
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 18
+      seeds: []
+      note: >
+        H5 阶段 C1（纯选择负担）。任务链只用 4 个核心 kind；N=7/9 的新增能力是同 kind 克隆，
+        成本/成功率分布完全相同，因此可完成集合与每次调用质量不变，唯一变化是动作空间大小。
+        dev 机制检查：固定管线 J 三档恒为 0.5922；干扰项调用率 0 / 0.428 / 0.548（随 N 上升）。
+        主检验 = ΔJ 对 N 的线性趋势（单侧负），δ_min=0.02，n=18。
+
+  phase_h5_stage_b:
+  phase_h5_stage_b:
+    hypothesis: H5
+    design: "2（观测有效性 0.90 / 0.55）× 3（compute_units 8 / 12 / 16）× 2（固定 / 自适应），共享任务、配对种子"
+    split: test15
+    new_split: {name: test15, size: 500, seed_base: 1800000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-26"
+      primary_endpoint: mean_J
+      primary_contrast: budget_x_obs_on_deltaJ
+      secondary_contrast: obs_effect_by_budget
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 18
+      seeds: []
+      note: >
+        H5 阶段 B。预算定义为 compute_units（8 / 12 / 16），其余预算项不变；
+        观测有效性取阶段 A 差异最大的两档（0.90 / 0.55）；任务与 cue 重建方式与阶段 A 相同。
+        主检验 = 预算 × 观测 对 ΔJ 的交互（(Δ_high−Δ_low)|b16 − (Δ_high−Δ_low)|b8），单侧；
+        次检验 = 每个预算下的观测效应。δ_min=0.02、δ_eq=0.01、n=18（dev smoke sd≈0.026）。
+
+  phase_h5_stage_a:
+  phase_h5_stage_a:
+    hypothesis: H5
+    design: "3（观测有效性 cue_accuracy：0.90 / 0.70 / 0.55）× 2（固定 / 自适应），共享任务、配对种子"
+    split: test14
+    new_split: {name: test14, size: 500, seed_base: 1700000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-26"
+      primary_endpoint: mean_J
+      primary_contrast: delta_trend
+      secondary_contrast: delta_high_minus_low
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 24
+      seeds: []
+      note: >
+        H5 阶段 A。三档只改 cue 准确度，任务/链/难度/uniforms 完全相同（用同一组均匀数重建 cue）。
+        dev 操纵检查：互信息 0.368 / 0.079 / 0.006（单调递减）；固定管线 J 三档恒为 0.16745。
+        主检验 = ΔJ 的线性趋势（高>中>低，单侧）；次检验 = 高档−低档；Holm(2)；
+        δ_min=0.02（信息成本锚点）、δ_eq=0.01。n=24。
+
+  phase_e_phase:
+  phase_e_phase:
+    hypothesis: H2
+    design: "A 平稳冻结 / B cue 漂移冻结 / C cue 漂移 + 相位分段反馈（每 40 任务前 5 个任务按 [0,1,2,3,4] 探测）"
+    split: test13
+    new_split: {name: test13, size: 500, seed_base: 1600000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-25"
+      primary_endpoint: mean_J
+      primary_contrast: C_minus_B
+      direction: "C > B：相位分段反馈能恢复部分调度价值"
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 20
+      seeds: []
+      note: >
+        E 线的收尾实验（一次性）。规则在看结果前写死：每 40 任务相位的前 5 个任务按固定顺序
+        [0,1,2,3,4] 探测旋转假设，用这 5 个任务成功率选 r，其余 35 个任务使用，相位切换重置。
+        pilot（dev 10 种子）C−B = −0.0150（sd 0.0040）；n=20 为保守取值。
+        决策规则：C−B ≥ 0.02 且 CI 不含 0 → E 有条件价值；否则 E 线关闭，进入总账/论文收束。
+
+  phase_h2_cue:
+  phase_h2_cue:
+    hypothesis: H2
+    design: "2（平稳 / cue_permutation）× 2（固定/自适应），共享任务、配对种子；交互方向预注册为负"
+    split: test12
+    new_split: {name: test12, size: 500, seed_base: 1400000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-25"
+      primary_endpoint: mean_J
+      primary_contrast: interaction
+      direction: "交互 < 0：cue 漂移下调度增益更小"
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 44
+      seeds: []
+      note: >
+        H2 的第二种漂移（cue 语义漂移）：每 40 任务把 cue 向量旋转 2 位，施加于同一批任务
+        （链/难度/uniforms 不变），因此两条件严格配对。预注册方向为负：
+        自适应依赖 cue，cue 被旋转后其优势应下降；固定管线不看 cue，应相对免疫。
+        n=44：pilot sd(交互)=0.0192、δ_min=0.02 时约需 44。
+
+  phase_h2:
+  phase_h2:
+    hypothesis: H2
+    design: "2（平稳/非平稳，共享任务）× 2（固定/自适应），配对种子；估计交互 Δ_Sch(nonstat) − Δ_Sch(stat)"
+    split: test11
+    new_split: {name: test11, size: 500, seed_base: 1300000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-25"
+      primary_endpoint: mean_J
+      primary_contrast: interaction
+      direction: "交互 > 0：非平稳下调度增益更大"
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 20
+      seeds: []
+      note: >
+        H2 原定义（调度增益 × 平稳性）。两种条件共享同一批任务：非平稳条件只改 alpha_shift
+        （奇数相 −0.3），链/难度/cues/uniforms 完全一致，因此是严格配对。
+        初始 θ 在平稳 val 上训练，两条件相同。n=20：pilot sd(交互)=0.0044、δ_min=0.02 时约需 3，取 20 稳定方差。
+
+  phase_h4:
+  phase_h4:
+    hypothesis: H4
+    design: "条件设计：A 无 analysis+自适应；B 含 analysis+自适应（主对比）；C 含 analysis+固定管线（描述性）"
+    split: test10
+    new_split: {name: test10, size: 500, seed_base: 1200000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-25"
+      primary_endpoint: SR_stratum
+      primary_contrast: B_minus_A
+      delta_min_sr: 0.05
+      delta_eq_sr: 0.025
+      alpha: 0.05
+      n_seeds: 20
+      seeds: []
+      note: >
+        H4 的条件设计：能力扩展（analysis）是否可被自适应调度利用。
+        C=0 的固定管线按构造无法执行 analysis，故只作描述性下界（0%），不估计 S 主效应。
+        n=20：pilot sd(配对差)=0.0195、δ_min=0.05 时约需 8，取 20 以稳定方差。
+
+  phase6_sc:
+  phase6_sc:
+    hypothesis: H3
+    design: "2×2：S（结构是否含 reason_deep，固定计划随之替换）× C（固定 vs 自适应）"
+    split: test9
+    new_split: {name: test9, size: 500, seed_base: 1100000}
+    tasks_per_seed: 500
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-25"
+      primary_endpoint: mean_J
+      effects_family: [S, C, SxC]
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      alpha: 0.05
+      n_seeds: 32
+      seeds: []
+      note: >
+        H3 的第一阶段：E 暂不纳入（E 的信息与行动空间尚未找到价值来源，见 docs/phase5-step2b-review.md）。
+        S 的操作化：S=0 结构不含 reason_deep、固定计划用 reason；S=1 结构含 reason_deep、固定计划用它。
+        该操纵在 C=0 下也生效（保证 S 与 S×C 可识别）。δ_min=0.02 沿用总账的工程锚点；
+        n=32 由 dev pilot 的效应 sd（0.0162）保守放大 25% 后按 Holm(3) 的 α/4 计算。
+
+  phase4c_routeA:
+  phase4c_routeA:
+    hypothesis: H2
+    design: "4 条件（A/V0/V1/V2）× 2 调度（固定/自适应），配对种子"
+    new_split: {name: test8, size: 500, seed_base: 990000}
+    split: test8
+    tasks_per_seed: 400
+    check: {cost: 1, accuracy: 0.8}
+    drift: {mode: periodic_switch, switch_every_tasks: 40, drift: difficulty_shift, difficulty_shift: 1}
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: "2026-10-22"
+      primary_endpoint: mean_J
+      primary_contrast: V2_minus_V0
+      strata: [C0, C1]
+      secondary_contrasts: [V1_minus_V0]
+      equivalence_contrasts: [V1_vs_A, V2_vs_A]
+      direction: "V2 − V0 > 0（跨块反馈相对检查但不使用的增量）"
+      delta_min_j: 0.02
+      delta_eq_j: 0.01
+      delta_ni_j: 0.02
+      alpha: 0.05
+      n_seeds: 30
+      tasks_per_seed: 400
+      seeds: []
+      inference: >
+        C=1 用种子层配对推断；C=0 的固定管线对种子确定（σ=0），
+        因此 C=0 的区间用任务层 bootstrap 报告，种子层不做 p/CI。
+      threshold_note: >
+        本轮把一次 check 的直接资源成本（1 计算单位 × λc=0.02）作为最小有意义净效用差值
+        （δ_min=0.02 J）的工程锚点，而不是根据 pilot 观测到的效应大小反向选择门槛。
+      note: >
+        条件定义：A 不检查；V0 每任务开始时检查一次但不使用结果；V1 检查且 check_result>=4
+        提前停止；V2 在 V1 基础上按块更新 stop_trust 并切换停止阈值（4/5）。
+        test8 一次性使用；pilot 不并入确认性样本。
+
+  phase4_factorial_codesign:
+    preregistration_test7:
+      frozen: true
+      status: frozen
+      frozen_at: 2026-10-22
+      primary_endpoint: mean_J
+      effects_family: [S, C, E, SxC, SxE, CxE, SxCxE]
+      delta_min_j: 0.05
+      delta_eq_j: 0.025
+      alpha: 0.05
+      n_seeds: 30
+      seeds: []
+      note: >
+        阶段 4 重设计的 test7 预注册（待冻结）。E 改为任务级 verify 插入（verify_bias 阈值 0.6、
+        更新率 0.2）；S 为状态触发的结构可塑性；C 为自适应 vs 固定管线。
+        机制验收（dev 10 种子）已通过：101≠100、111≠110、门控计数与跳过原因可追溯。
+    preregistration:
+      frozen: true
+      status: frozen
+      frozen_at: 2026-10-22
+      primary_endpoint: mean_J
+      effects_family: [S, C, E, SxC, SxE, CxE, SxCxE]
+      delta_min_j: 0.05
+      delta_eq_j: 0.025
+      alpha: 0.05
+      n_seeds: 30
+      seeds: []
+      freeze_note: >
+        冻结于 2026-10-22、test6 之前。S=结构可塑性（同一 7 能力池内按块难度估计启用/停用
+        verify_strict），C=自适应调度 vs 固定管线，E=修复后的在线更新（fail_x_*、每种子重置）。
+        机制验收（dev，10 种子）：S 切换 40 次、S=0 无切换；n=30 由 sd 最大者（C 0.0235×1.25）
+        按 δ_min=0.05、δ_eq=0.025 计算。环境固定 difficulty_shift/40；8 配置共享任务与预算。
+    hypothesis: H3
+    design: "2^3 full factorial, effect coding -1/2,+1/2"
+    configs:
+      - {id: "000", S: 0, Sch: 0, E: 0, scheduler: fix_pipeline, structure: fixed, evolution: record}
+      - {id: "100", S: 1, Sch: 0, E: 0, scheduler: fix_pipeline, structure: adaptive, evolution: record}
+      - {id: "010", S: 0, Sch: 1, E: 0, scheduler: adaptive_contextual, structure: fixed, evolution: record}
+      - {id: "001", S: 0, Sch: 0, E: 1, scheduler: fix_pipeline, structure: fixed, evolution: memory}
+      - {id: "110", S: 1, Sch: 1, E: 0, scheduler: adaptive_contextual, structure: adaptive, evolution: record}
+      - {id: "101", S: 1, Sch: 0, E: 1, scheduler: fix_pipeline, structure: adaptive, evolution: memory}
+      - {id: "011", S: 0, Sch: 1, E: 1, scheduler: adaptive_contextual, structure: fixed, evolution: memory}
+      - {id: "111", S: 1, Sch: 1, E: 1, scheduler: adaptive_contextual, structure: adaptive, evolution: memory}
+    # 维度隔离契约（SSE_THEORY §3）：S 只改 C_t/cfg_t，E 只改 θ/M
+    isolation_contract: enforced
+    primary_outcomes: [J]
+    co_primary_outcomes: [SR]
+    estimands: [delta_S, delta_Sch, delta_E, delta_S_Sch, delta_S_E, delta_Sch_E, delta_S_Sch_E]
+    reported_separately: [joint_performance_mu_111, synergistic_gain_delta_3way, gap_vs_best_single_dim]
+    family:
+      - {name: "delta_S_Sch_E", outcomes: [J, SR]}
+    tasks_per_seed: 500
+    gates: [env_smoke_passed, headroom_positive, isolation_contract_passed]
+    split: test
+
+# ---------------------------------------------------------------------------
+# 阶段 5：能力边界扩展（H4）
+# ---------------------------------------------------------------------------
+  phase5_capability_boundary:
+    hypothesis: H4
+    arms: ["111", "010", "100", "000"]
+    thresholds: [0.70, 0.80, 0.90]
+    # 边界判定使用留出集 + Wilson 下界
+    boundary_metric: {name: d_star, ci: wilson_lower_95}
+    primary_outcomes: [delta_d_star, delta_Q]
+    secondary_outcomes: [reverse_delta_Q, excluded_task_classes]
+    contrasts:
+      - {name: "delta_d_star_70", form: boundary_shift, threshold: 0.70}
+      - {name: "delta_d_star_80", form: boundary_shift, threshold: 0.80}
+      - {name: "delta_d_star_90", form: boundary_shift, threshold: 0.90}
+      - {name: "delta_Q", form: task_class_gain}
+    # 4 个检验各 1 个结果变量（族大小 = Σ outcomes = 4）
+    family:
+      - {name: "delta_d_star_70", outcomes: [delta_d_star]}
+      - {name: "delta_d_star_80", outcomes: [delta_d_star]}
+      - {name: "delta_d_star_90", outcomes: [delta_d_star]}
+      - {name: "delta_Q", outcomes: [delta_Q]}
+    requires: {budget_matched: true, held_out: true}
+    tasks_per_seed: 500
+    split: test
+
+# ---------------------------------------------------------------------------
+# 阶段 6：边界条件与扩展关系（H5/H6）
+# ---------------------------------------------------------------------------
+  phase6_boundary_scaling:
+    hypotheses: [H5, H6]
+    # 系统性变化的因素；每次只改一个 env_path 的值，其余固定在阶段 2/4 的设置
+    # 规范 §5 H6 明确不预设函数形式，这里只声明「改哪个环境参数、改到哪些水平」
+    design: "one_factor_at_a_time + 预注册的单点对比"
+    factor_mapping:
+      H_task_horizon:
+        env_path: "tasks/horizon/base"
+        desc: "任务时域：每条轨迹的最大步数上限"
+        values: [6, 10, 20]
+      U_uncertainty:
+        env_path: "tasks/cue_accuracy"
+        desc: "环境不确定性：用线索准确度操作化（越低越不确定）"
+        values: [0.60, 0.80, 0.95]
+      N_complexity:
+        env_path: "structure/capability_count"
+        desc: "系统复杂性：启用的能力数量 |C_0|（取能力表前 N 项）"
+        values: [2, 4, 6]
+      B_budget:
+        env_path: "budget/scale"
+        desc: "资源预算倍率：所有计量字段同时乘以该系数"
+        values: [0.5, 1.0, 2.0]
+    primary_outcomes: [J, SR]
+    # 不预先假定函数形式（规范 §5 H6）
+    model: descriptive_only
+    family: []
+    tasks_per_seed: 500
+    split: test
+
+# ---------------------------------------------------------------------------
+# 分析策略（预先声明的统一口径；报告必须按此执行，不得事后更改）
+# 依据 docs/phase0/04 §3 与 docs/phase0/05 §11
+# ---------------------------------------------------------------------------
+analysis_policy:
+  # 违规运行：保留原始记录（不删除），但不进入主分析
+  violation_runs: retain_exclude_from_primary
+  # 某个 (arm, seed) 的违规率超过该阈值 → 该格判「无效」并调查
+  invalid_run_violation_rate: 0.05
+  # 区间：显著性判定用 Holm 校正后的 p；报告中的 95% CI 为未校正区间（仅表示效应大小）
+  ci_adjustment: unadjusted_for_reporting
+  significance_adjustment: holm
+  # 「未支持」是否可用：n_seeds 必须达到 TOST 所需样本量（04 §2.5）
+  unsupported_verdict_available: true
+  unsupported_note: >
+    68 = ceil(1.2 × 56) 恰满足 TOST（s_d=0.03、δ_eq=0.01）。若 pilot 的 s_d 更大导致
+    n_TOST > 68，必须按 04 §5 提高 n_seeds，或把本字段改成 false 并声明「未支持」不可用。
+
+# ---------------------------------------------------------------------------
+# 运行产出的统一清单（规范 §10）
+# ---------------------------------------------------------------------------
+outputs:
+  required:
+    - config.json
+    - runs.csv
+    - summary.csv
+    - statistics.json
+    - accounting.csv
+    - log.txt
+  report_template: "docs/phase0/04 §8"
+  archive: "results/<phase>/<run_id>/"

@@ -1,0 +1,114 @@
+{
+  "tasks": 400,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "cells": {
+    "V0_C0": {
+      "counts": {
+        "opportunities": 57,
+        "used": 57,
+        "verify_ok": 9,
+        "retries": 0,
+        "skips": 0,
+        "trust_reads": 0,
+        "decision_changed": 0
+      },
+      "J": 0.256815,
+      "trust_final": null
+    },
+    "V0_C1": {
+      "counts": {
+        "opportunities": 40,
+        "used": 40,
+        "verify_ok": 8,
+        "retries": 0,
+        "skips": 0,
+        "trust_reads": 0,
+        "decision_changed": 0
+      },
+      "J": 0.26108583333333335,
+      "trust_final": null
+    },
+    "V1a_C0": {
+      "counts": {
+        "opportunities": 57,
+        "used": 57,
+        "verify_ok": 9,
+        "retries": 6,
+        "skips": 0,
+        "trust_reads": 0,
+        "decision_changed": 0
+      },
+      "J": 0.2594725,
+      "trust_final": null
+    },
+    "V1a_C1": {
+      "counts": {
+        "opportunities": 40,
+        "used": 40,
+        "verify_ok": 8,
+        "retries": 5,
+        "skips": 0,
+        "trust_reads": 0,
+        "decision_changed": 0
+      },
+      "J": 0.26377833333333334,
+      "trust_final": null
+    },
+    "V1b_C0": {
+      "counts": {
+        "opportunities": 57,
+        "used": 57,
+        "verify_ok": 9,
+        "retries": 0,
+        "skips": 9,
+        "trust_reads": 0,
+        "decision_changed": 0
+      },
+      "J": 0.25505,
+      "trust_final": null
+    },
+    "V1b_C1": {
+      "counts": {
+        "opportunities": 40,
+        "used": 40,
+        "verify_ok": 8,
+        "retries": 0,
+        "skips": 8,
+        "trust_reads": 0,
+        "decision_changed": 0
+      },
+      "J": 0.25494416666666664,
+      "trust_final": null
+    },
+    "V2_C0": {
+      "counts": {
+        "opportunities": 57,
+        "used": 57,
+        "verify_ok": 9,
+        "retries": 6,
+        "skips": 9,
+        "trust_reads": 27,
+        "decision_changed": 12
+      },
+      "J": 0.25770750000000003,
+      "trust_final": 0.5908664141019305
+    },
+    "V2_C1": {
+      "counts": {
+        "opportunities": 40,
+        "used": 40,
+        "verify_ok": 8,
+        "retries": 5,
+        "skips": 8,
+        "trust_reads": 27,
+        "decision_changed": 6
+      },
+      "J": 0.2576366666666667,
+      "trust_final": 0.33354583678251315
+    }
+  }
+}

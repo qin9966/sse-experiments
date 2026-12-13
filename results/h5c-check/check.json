@@ -1,0 +1,44 @@
+{
+  "split": "dev",
+  "n_tasks": 400,
+  "match_table": {
+    "N4": {
+      "n_caps": 4,
+      "mean_cost": 1.5,
+      "mean_alpha": 2.5500000000000003,
+      "extra": []
+    },
+    "N7": {
+      "n_caps": 7,
+      "mean_cost": 1.5714285714285714,
+      "mean_alpha": 2.4857142857142853,
+      "extra": [
+        "retrieve_b",
+        "plan_b",
+        "reason_b"
+      ]
+    },
+    "N9": {
+      "n_caps": 9,
+      "mean_cost": 1.5555555555555556,
+      "mean_alpha": 2.5333333333333337,
+      "extra": [
+        "retrieve_b",
+        "plan_b",
+        "reason_b",
+        "reason_c",
+        "verify_c"
+      ]
+    }
+  },
+  "fixed_J": {
+    "N4": 0.5922,
+    "N7": 0.5922,
+    "N9": 0.5922
+  },
+  "distractor_rate": {
+    "N4": 0.0,
+    "N7": 0.4283456463842704,
+    "N9": 0.5484214494514995
+  }
+}

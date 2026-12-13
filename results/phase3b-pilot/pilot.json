@@ -1,0 +1,191 @@
+{
+  "config_hash": "affda3799486c3546cc13e2572d87dd8cc56f963695112277cb83f5a4e8f9ab4",
+  "new_split": {
+    "name": "test3",
+    "size": 500,
+    "seed_base": 440000
+  },
+  "patterns": {
+    "cue_mapping": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "cue_permutation",
+      "difficulty_shift": 0,
+      "budget_factor": 1.0
+    },
+    "difficulty": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "difficulty_shift",
+      "difficulty_shift": 1,
+      "budget_factor": 1.0
+    },
+    "budget": {
+      "mode": "periodic_switch",
+      "switch_every_tasks": 40,
+      "drift": "budget_shift",
+      "difficulty_shift": 0,
+      "budget_factor": 0.6
+    }
+  },
+  "n_tasks": 400,
+  "seeds": 5,
+  "arms": {
+    "cue_mapping:adaptive_frozen": {
+      "mean_J": {
+        "mean": 0.1283375,
+        "lo": 0.11819700000000002,
+        "hi": 0.1355336249999999,
+        "n": 5
+      },
+      "SR": 0.305,
+      "recovery": 20.111111111111114,
+      "censoring": 0.26666666666666666
+    },
+    "cue_mapping:adaptive_online": {
+      "mean_J": {
+        "mean": 0.14131199999999997,
+        "lo": 0.125186,
+        "hi": 0.16522149999999997,
+        "n": 5
+      },
+      "SR": 0.32249999999999995,
+      "recovery": 15.666666666666666,
+      "censoring": 0.11111111111111112
+    },
+    "cue_mapping:fix_pipeline": {
+      "mean_J": {
+        "mean": 0.234315,
+        "lo": 0.234315,
+        "hi": 0.234315,
+        "n": 5
+      },
+      "SR": 0.4125,
+      "recovery": 16.666666666666668,
+      "censoring": 0.11111111111111112
+    },
+    "difficulty:adaptive_frozen": {
+      "mean_J": {
+        "mean": 0.20493250000000002,
+        "lo": 0.1905715,
+        "hi": 0.21826850000000003,
+        "n": 5
+      },
+      "SR": 0.3775,
+      "recovery": 21.11111111111111,
+      "censoring": 0.2
+    },
+    "difficulty:adaptive_online": {
+      "mean_J": {
+        "mean": 0.2298805,
+        "lo": 0.22843850000000004,
+        "hi": 0.23150500000000002,
+        "n": 5
+      },
+      "SR": 0.409,
+      "recovery": 21.0,
+      "censoring": 0.22222222222222224
+    },
+    "difficulty:fix_pipeline": {
+      "mean_J": {
+        "mean": 0.1553175,
+        "lo": 0.1553175,
+        "hi": 0.1553175,
+        "n": 5
+      },
+      "SR": 0.345,
+      "recovery": 15.555555555555554,
+      "censoring": 0.11111111111111112
+    },
+    "budget:adaptive_frozen": {
+      "mean_J": {
+        "mean": 0.24261299999999997,
+        "lo": 0.23228349999999995,
+        "hi": 0.253096,
+        "n": 5
+      },
+      "SR": 0.378,
+      "recovery": 18.88888888888889,
+      "censoring": 0.11111111111111112
+    },
+    "budget:adaptive_online": {
+      "mean_J": {
+        "mean": 0.2794965,
+        "lo": 0.26665649999999996,
+        "hi": 0.29302149999999993,
+        "n": 5
+      },
+      "SR": 0.42299999999999993,
+      "recovery": 19.555555555555557,
+      "censoring": 0.11111111111111112
+    },
+    "budget:fix_pipeline": {
+      "mean_J": {
+        "mean": 0.217075,
+        "lo": 0.217075,
+        "hi": 0.217075,
+        "n": 5
+      },
+      "SR": 0.3625,
+      "recovery": 17.77777777777778,
+      "censoring": 0.11111111111111112
+    }
+  },
+  "interactions": {
+    "cue_mapping": {
+      "online_minus_frozen": {
+        "mean": 0.012974499999999991,
+        "lo": -0.003242000000000006,
+        "hi": 0.030613499999999995,
+        "n": 5
+      }
+    },
+    "difficulty": {
+      "online_minus_frozen": {
+        "mean": 0.02494799999999999,
+        "lo": 0.011794499999999986,
+        "hi": 0.03898349999999999,
+        "n": 5
+      }
+    },
+    "budget": {
+      "online_minus_frozen": {
+        "mean": 0.0368835,
+        "lo": 0.026264,
+        "hi": 0.047503,
+        "n": 5
+      }
+    },
+    "cue_vs_difficulty": {
+      "interaction": {
+        "mean": -0.011973500000000002,
+        "lo": -0.040534,
+        "hi": 0.016587,
+        "n": 5
+      },
+      "sd": 0.03698411840743268
+    },
+    "cue_vs_budget": {
+      "interaction": {
+        "mean": -0.023909000000000007,
+        "lo": -0.045749000000000005,
+        "hi": -0.0021819999999999895,
+        "n": 5
+      },
+      "sd": 0.028245419186126462
+    }
+  },
+  "power": {
+    "primary": "interaction (cue vs difficulty / cue vs budget)",
+    "sd_interaction": 0.03698411840743268,
+    "delta_min_interaction": 0.02,
+    "delta_eq_interaction": 0.01,
+    "alpha": 0.05,
+    "power": 0.8,
+    "required_seeds": {
+      "n_significance": 27,
+      "n_tost": 85,
+      "n_seeds": 102
+    }
+  }
+}

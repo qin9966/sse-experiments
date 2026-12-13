@@ -1,0 +1,40 @@
+{
+  "split": "dev",
+  "n_tasks": 400,
+  "n_subtasks": 805,
+  "verify_subtasks": 29,
+  "tasks_with_verify": 29,
+  "task_coverage": 0.0725,
+  "share_of_subtasks": 0.036,
+  "by_difficulty": {
+    "1": {
+      "tasks": 26,
+      "verify_subtasks": 0
+    },
+    "2": {
+      "tasks": 77,
+      "verify_subtasks": 0
+    },
+    "3": {
+      "tasks": 92,
+      "verify_subtasks": 5
+    },
+    "4": {
+      "tasks": 97,
+      "verify_subtasks": 7
+    },
+    "5": {
+      "tasks": 108,
+      "verify_subtasks": 17
+    }
+  },
+  "verify_position_in_chain": {
+    "1": 18,
+    "2": 11
+  },
+  "chain_len_when_verify": {
+    "2": 12,
+    "3": 17
+  },
+  "note": "verify 只在当前子任务 kind==verify 时才可能成功；这些数字是路线 B 的可用事件上限。"
+}

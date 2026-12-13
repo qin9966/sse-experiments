@@ -1,0 +1,222 @@
+{
+  "run_id": "20261022T150123Z",
+  "split": "test",
+  "config_hash": "ec1765d879243c2eeb42162568d5c270eb3030fc23ccc4ffe7d425f863015987",
+  "pattern": {
+    "mode": "periodic_switch",
+    "switch_every_tasks": 40,
+    "drift": "difficulty_shift",
+    "difficulty_shift": 1
+  },
+  "n_seeds": 26,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "n_tasks": 500,
+  "prereg": {
+    "frozen": true,
+    "status": "frozen",
+    "frozen_at": "2026-10-22",
+    "primary_endpoint": "mean_J",
+    "primary_contrast": "online_minus_frozen",
+    "direction": "online 的序列平均 J 更高（差值 > 0）",
+    "delta_min_j": 0.02,
+    "delta_eq_j": 0.01,
+    "alpha": 0.05,
+    "power": 0.8,
+    "inference_unit": "seed",
+    "n_seeds": 26,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "freeze_note": "冻结于 2026-10-22、test 之前。三项由用户批准的决定： (1) 主要终点在 pilot 后由「切换后损失」改为「序列平均 J」——因为损失与臂自身水平\n    相关，会把「学得更好」判成「更差」；此改动发生在看到 pilot 符号之后，特此披露；\n(2) 不重新调参，在线/冻结共享阶段 2 主臂超参数与同一初始 θ，保证更新是唯一差别； (3) 确认性漂移模式 difficulty_shift(+1)/40 为开发阶段从未使用的留出模式。\n"
+  },
+  "arms": {
+    "fix_pipeline": {
+      "mean_J": 0.16642799999999996,
+      "cumulative_J": 83.214,
+      "SR": 0.35399999999999987,
+      "mean_C": 8.931999999999999,
+      "utility_per_compute": 0.018632781012091357,
+      "mean_loss": 0.03301666666666665,
+      "post_switch_utility": 0.1473625,
+      "recovery_time": 17.916666666666668,
+      "censoring_rate": 0.08333333333333334,
+      "forgetting": -0.047899999999999936,
+      "violation_rate": 0.0
+    },
+    "heuristic_cue": {
+      "mean_J": 0.2528559999999999,
+      "cumulative_J": 126.42799999999998,
+      "SR": 0.4179999999999999,
+      "mean_C": 7.864,
+      "utility_per_compute": 0.03215361139369277,
+      "mean_loss": 0.08397916666666665,
+      "post_switch_utility": 0.21134166666666665,
+      "recovery_time": 22.083333333333336,
+      "censoring_rate": 0.33333333333333337,
+      "forgetting": 0.17519999999999997,
+      "violation_rate": 0.0
+    },
+    "budget_aware_greedy": {
+      "mean_J": 0.277562,
+      "cumulative_J": 138.781,
+      "SR": 0.42200000000000004,
+      "mean_C": 6.877999999999999,
+      "utility_per_compute": 0.040355045071241644,
+      "mean_loss": -0.005512499999999974,
+      "post_switch_utility": 0.2788208333333333,
+      "recovery_time": 22.5,
+      "censoring_rate": 0.33333333333333337,
+      "forgetting": 0.22624999999999998,
+      "violation_rate": 0.0
+    },
+    "adaptive_frozen": {
+      "mean_J": 0.29029215384615387,
+      "cumulative_J": 145.14607692307692,
+      "SR": 0.45984615384615385,
+      "mean_C": 8.074,
+      "utility_per_compute": 0.035973796867499394,
+      "mean_loss": 0.0398161858974359,
+      "post_switch_utility": 0.2699179487179487,
+      "recovery_time": 20.657051282051285,
+      "censoring_rate": 0.23076923076923078,
+      "forgetting": 0.17717884615384616,
+      "violation_rate": 0.0
+    },
+    "adaptive_online": {
+      "mean_J": 0.2857973846153846,
+      "cumulative_J": 142.89869230769233,
+      "SR": 0.45630769230769236,
+      "mean_C": 8.119538461538463,
+      "utility_per_compute": 0.03521631418758283,
+      "mean_loss": 0.0467724358974359,
+      "post_switch_utility": 0.2625822115384615,
+      "recovery_time": 20.657051282051285,
+      "censoring_rate": 0.2435897435897436,
+      "forgetting": 0.20841346153846152,
+      "violation_rate": 0.0
+    }
+  },
+  "contrasts": {
+    "online_minus_frozen": {
+      "delta_mean_J": {
+        "mean": -0.0044947692307692275,
+        "lo": -0.008638928846153849,
+        "hi": -0.00025515384615384256,
+        "n": 26
+      },
+      "p_j": 0.047295270472952705,
+      "tost_j": {
+        "lo90": -0.00803538846153846,
+        "hi90": -0.0009369961538461478,
+        "equivalent": true
+      },
+      "delta_recovery": {
+        "mean": -5.465713352000771e-16,
+        "lo": -0.7852564102564105,
+        "hi": 0.801282051282051,
+        "n": 26
+      },
+      "sd_mean_J": 0.011145551781074608,
+      "invalid": false
+    },
+    "online_minus_fix": {
+      "delta_mean_J": {
+        "mean": 0.11936938461538464,
+        "lo": 0.11364263461538462,
+        "hi": 0.12548026923076924,
+        "n": 26
+      },
+      "p_j": 9.999000099990002e-05,
+      "tost_j": {
+        "lo90": 0.11455840769230771,
+        "hi90": 0.1243512730769231,
+        "equivalent": false
+      },
+      "delta_recovery": {
+        "mean": 2.740384615384613,
+        "lo": 2.0833333333333317,
+        "hi": 3.4455128205128185,
+        "n": 26
+      },
+      "sd_mean_J": 0.015472752419855814,
+      "invalid": false
+    },
+    "frozen_minus_fix": {
+      "delta_mean_J": {
+        "mean": 0.12386415384615386,
+        "lo": 0.11860043653846154,
+        "hi": 0.12897081153846154,
+        "n": 26
+      },
+      "p_j": 9.999000099990002e-05,
+      "tost_j": {
+        "lo90": 0.11953181153846155,
+        "hi90": 0.12810340384615385,
+        "equivalent": false
+      },
+      "delta_recovery": {
+        "mean": 2.740384615384614,
+        "lo": 1.9711538461538451,
+        "hi": 3.5096153846153837,
+        "n": 26
+      },
+      "sd_mean_J": 0.013464629301075634,
+      "invalid": false
+    }
+  },
+  "h2_verdict": "未支持",
+  "primary": "online_minus_frozen",
+  "recovery_note": "recovery_time 为含删失的均值；删失率单独报告，不得只看均值"
+}

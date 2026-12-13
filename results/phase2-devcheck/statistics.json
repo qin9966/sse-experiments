@@ -1,0 +1,352 @@
+{
+  "run_id": "phase2-devcheck",
+  "split": "dev",
+  "config_hash": "2a8b58313f85a23eca564d6589bd05537c0c1097f42bd32a68ae31efe4529045",
+  "n_seeds": 5,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_tasks": 400,
+  "prereg": {
+    "frozen": true,
+    "status": "frozen",
+    "frozen_at": "2026-10-22",
+    "primary_endpoint": "E_J",
+    "primary_contrast": "ada_minus_fix",
+    "qualifying_contrast": "ada_minus_budget_aware",
+    "qualifying_criterion": "superiority",
+    "delta_min_j": 0.05,
+    "delta_eq_j": 0.025,
+    "delta_min_sr": 0.02,
+    "delta_eq_sr": 0.01,
+    "alpha": 0.05,
+    "n_seeds": 30
+  },
+  "arms": {
+    "fix_pipeline": {
+      "n": 2000,
+      "SR": 0.42,
+      "E_J": 0.2440725,
+      "E_C": 8.3775,
+      "E_L": 8.3775,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.698125,
+      "cost_per_success": 19.94642857142857,
+      "partial": 0.5616666666666666,
+      "steps": 5.3375
+    },
+    "heuristic_cue": {
+      "n": 2000,
+      "SR": 0.435,
+      "E_J": 0.2755575,
+      "E_C": 7.5925,
+      "E_L": 7.5925,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.6327083333333333,
+      "cost_per_success": 17.45402298850575,
+      "partial": 0.5525,
+      "steps": 5.23
+    },
+    "budget_aware_greedy": {
+      "n": 2000,
+      "SR": 0.425,
+      "E_J": 0.2847725,
+      "E_C": 6.6775,
+      "E_L": 6.6775,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.5564583333333334,
+      "cost_per_success": 15.711764705882354,
+      "partial": 0.54375,
+      "steps": 5.375
+    },
+    "adaptive_contextual": {
+      "n": 2000,
+      "SR": 0.482,
+      "E_J": 0.31633100000000003,
+      "E_C": 7.889,
+      "E_L": 7.889,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.6574166666666666,
+      "cost_per_success": 16.36721991701245,
+      "partial": 0.61075,
+      "steps": 5.386
+    },
+    "adaptive_full_budget": {
+      "n": 2000,
+      "SR": 0.445,
+      "E_J": 0.27857499999999996,
+      "E_C": 7.925,
+      "E_L": 7.925,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.6604166666666667,
+      "cost_per_success": 17.808988764044944,
+      "partial": 0.58,
+      "steps": 5.2585
+    },
+    "random_uniform": {
+      "n": 2000,
+      "SR": 0.0805,
+      "E_J": 0.021227499999999996,
+      "E_C": 2.8225,
+      "E_L": 2.8225,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.23520833333333335,
+      "cost_per_success": 35.06211180124223,
+      "partial": 0.14125,
+      "steps": 1.689
+    }
+  },
+  "contrasts": {
+    "ada_minus_fix": {
+      "arms": [
+        "adaptive_contextual",
+        "fix_pipeline"
+      ],
+      "delta_j": {
+        "mean": 0.07225850000000004,
+        "lo": 0.05727800000000003,
+        "hi": 0.09024450000000007,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.062,
+        "lo": 0.04850000000000002,
+        "hi": 0.07649999999999998,
+        "n": 5
+      },
+      "p_j": 0.06519348065193481,
+      "p_sr": 0.06419358064193581,
+      "tost_j": {
+        "lo90": 0.05989600000000002,
+        "hi90": 0.08632850000000007,
+        "equivalent": false
+      },
+      "tost_sr": {
+        "lo90": 0.05200000000000001,
+        "hi90": 0.07249999999999998,
+        "equivalent": false
+      },
+      "degenerate_seed_variance": false,
+      "invalid": false,
+      "p_j_holm_rejected": false,
+      "p_j_raw": 0.06519348065193481
+    },
+    "ada_minus_heur": {
+      "arms": [
+        "adaptive_contextual",
+        "heuristic_cue"
+      ],
+      "delta_j": {
+        "mean": 0.040773500000000004,
+        "lo": 0.02579299999999999,
+        "hi": 0.058759500000000034,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.046999999999999986,
+        "lo": 0.03350000000000001,
+        "hi": 0.061499999999999964,
+        "n": 5
+      },
+      "p_j": 0.06519348065193481,
+      "p_sr": 0.06419358064193581,
+      "tost_j": {
+        "lo90": 0.028410999999999974,
+        "hi90": 0.05484350000000003,
+        "equivalent": false
+      },
+      "tost_sr": {
+        "lo90": 0.037,
+        "hi90": 0.057499999999999975,
+        "equivalent": false
+      },
+      "degenerate_seed_variance": false,
+      "invalid": false
+    },
+    "ada_minus_budget_aware": {
+      "arms": [
+        "adaptive_contextual",
+        "budget_aware_greedy"
+      ],
+      "delta_j": {
+        "mean": 0.03155850000000003,
+        "lo": 0.016578000000000016,
+        "hi": 0.04954450000000006,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.056999999999999995,
+        "lo": 0.04350000000000002,
+        "hi": 0.07149999999999998,
+        "n": 5
+      },
+      "p_j": 0.06519348065193481,
+      "p_sr": 0.06419358064193581,
+      "tost_j": {
+        "lo90": 0.019196,
+        "hi90": 0.04562850000000006,
+        "equivalent": false
+      },
+      "tost_sr": {
+        "lo90": 0.04700000000000001,
+        "hi90": 0.06749999999999998,
+        "equivalent": false
+      },
+      "degenerate_seed_variance": false,
+      "invalid": false,
+      "p_j_holm_rejected": false,
+      "p_j_raw": 0.06519348065193481
+    },
+    "heur_minus_fix": {
+      "arms": [
+        "heuristic_cue",
+        "fix_pipeline"
+      ],
+      "delta_j": {
+        "mean": 0.03148500000000004,
+        "lo": 0.03148500000000004,
+        "hi": 0.03148500000000004,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.015000000000000013,
+        "lo": 0.015000000000000013,
+        "hi": 0.015000000000000013,
+        "n": 5
+      },
+      "p_j": null,
+      "p_sr": null,
+      "tost_j": {
+        "lo90": 0.03148500000000004,
+        "hi90": 0.03148500000000004,
+        "equivalent": false
+      },
+      "tost_sr": {
+        "lo90": 0.015000000000000013,
+        "hi90": 0.015000000000000013,
+        "equivalent": false
+      },
+      "degenerate_seed_variance": true,
+      "invalid": false
+    },
+    "full_minus_fix": {
+      "arms": [
+        "adaptive_full_budget",
+        "fix_pipeline"
+      ],
+      "delta_j": {
+        "mean": 0.03450250000000005,
+        "lo": 0.02526350000000004,
+        "hi": 0.04374150000000006,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.025000000000000022,
+        "lo": 0.016000000000000014,
+        "hi": 0.03400000000000003,
+        "n": 5
+      },
+      "p_j": 0.06519348065193481,
+      "p_sr": 0.06419358064193581,
+      "tost_j": {
+        "lo90": 0.02604850000000003,
+        "hi90": 0.04243700000000006,
+        "equivalent": false
+      },
+      "tost_sr": {
+        "lo90": 0.017000000000000015,
+        "hi90": 0.03300000000000003,
+        "equivalent": false
+      },
+      "degenerate_seed_variance": false,
+      "invalid": false
+    }
+  },
+  "primary_family": {
+    "ada_minus_fix": {
+      "verdict": "无定论"
+    },
+    "ada_minus_budget_aware": {
+      "verdict": "无定论"
+    }
+  },
+  "h1_verdict": "无定论",
+  "key_secondary": {
+    "ada_minus_fix": {
+      "delta_sr": {
+        "mean": 0.062,
+        "lo": 0.04850000000000002,
+        "hi": 0.07649999999999998,
+        "n": 5
+      },
+      "p_sr": 0.06419358064193581,
+      "holm_rejected": false
+    },
+    "ada_minus_budget_aware": {
+      "delta_sr": {
+        "mean": 0.056999999999999995,
+        "lo": 0.04350000000000002,
+        "hi": 0.07149999999999998,
+        "n": 5
+      },
+      "p_sr": 0.06419358064193581,
+      "holm_rejected": false
+    }
+  },
+  "descriptive": {
+    "ada_minus_heur": {
+      "delta_j": {
+        "mean": 0.040773500000000004,
+        "lo": 0.02579299999999999,
+        "hi": 0.058759500000000034,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.046999999999999986,
+        "lo": 0.03350000000000001,
+        "hi": 0.061499999999999964,
+        "n": 5
+      }
+    },
+    "heur_minus_fix": {
+      "delta_j": {
+        "mean": 0.03148500000000004,
+        "lo": 0.03148500000000004,
+        "hi": 0.03148500000000004,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.015000000000000013,
+        "lo": 0.015000000000000013,
+        "hi": 0.015000000000000013,
+        "n": 5
+      }
+    },
+    "full_minus_fix": {
+      "delta_j": {
+        "mean": 0.03450250000000005,
+        "lo": 0.02526350000000004,
+        "hi": 0.04374150000000006,
+        "n": 5
+      },
+      "delta_sr": {
+        "mean": 0.025000000000000022,
+        "lo": 0.016000000000000014,
+        "hi": 0.03400000000000003,
+        "n": 5
+      }
+    }
+  },
+  "analysis_policy": {
+    "violation_runs": "retain_exclude_from_primary",
+    "invalid_run_violation_rate": 0.05,
+    "ci_adjustment": "unadjusted_for_reporting",
+    "significance_adjustment": "holm",
+    "unsupported_verdict_available": true,
+    "unsupported_note": "68 = ceil(1.2 × 56) 恰满足 TOST（s_d=0.03、δ_eq=0.01）。若 pilot 的 s_d 更大导致 n_TOST > 68，必须按 04 §5 提高 n_seeds，或把本字段改成 false 并声明「未支持」不可用。\n"
+  }
+}

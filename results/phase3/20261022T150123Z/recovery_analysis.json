@@ -1,0 +1,81 @@
+{
+  "run_dir": "results\\phase3\\20261022T150123Z",
+  "definition": {
+    "ref": 20,
+    "eps": 0.02,
+    "recovery_window": 10,
+    "step": 5
+  },
+  "arms": {
+    "fix_pipeline": {
+      "n_switches": 12,
+      "censored": 1,
+      "censoring_rate": 0.08333333333333333,
+      "mean_observed": 15.909090909090908,
+      "median_observed": 15.0,
+      "km_median": 15.0,
+      "recovery_probability_by_horizon": {
+        "10": 0.4166666666666667,
+        "20": 0.75,
+        "30": 0.8333333333333334,
+        "40": 1.0
+      }
+    },
+    "heuristic_cue": {
+      "n_switches": 12,
+      "censored": 4,
+      "censoring_rate": 0.3333333333333333,
+      "mean_observed": 15.625,
+      "median_observed": 12.5,
+      "km_median": 15.0,
+      "recovery_probability_by_horizon": {
+        "10": 0.3333333333333333,
+        "20": 0.5833333333333334,
+        "30": 0.75,
+        "40": 1.0
+      }
+    },
+    "budget_aware_greedy": {
+      "n_switches": 12,
+      "censored": 4,
+      "censoring_rate": 0.3333333333333333,
+      "mean_observed": 13.75,
+      "median_observed": 10.0,
+      "km_median": 15.0,
+      "recovery_probability_by_horizon": {
+        "10": 0.4166666666666667,
+        "20": 0.5833333333333334,
+        "30": 0.6666666666666666,
+        "40": 1.0
+      }
+    },
+    "adaptive_frozen": {
+      "n_switches": 12,
+      "censored": 2,
+      "censoring_rate": 0.16666666666666666,
+      "mean_observed": 15.0,
+      "median_observed": 15.0,
+      "km_median": 15.0,
+      "recovery_probability_by_horizon": {
+        "10": 0.3333333333333333,
+        "20": 0.75,
+        "30": 0.8333333333333334,
+        "40": 1.0
+      }
+    },
+    "adaptive_online": {
+      "n_switches": 12,
+      "censored": 3,
+      "censoring_rate": 0.25,
+      "mean_observed": 13.333333333333334,
+      "median_observed": 15.0,
+      "km_median": 15.0,
+      "recovery_probability_by_horizon": {
+        "10": 0.3333333333333333,
+        "20": 0.75,
+        "30": 0.75,
+        "40": 1.0
+      }
+    }
+  }
+}

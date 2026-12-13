@@ -1,0 +1,154 @@
+{
+  "config_hash": "2a8b58313f85a23eca564d6589bd05537c0c1097f42bd32a68ae31efe4529045",
+  "consistency": {
+    "observation_contract": {
+      "ok": true,
+      "fields": [
+        "difficulty_estimate",
+        "cues",
+        "remaining_compute",
+        "remaining_calls",
+        "remaining_tools",
+        "remaining_memory",
+        "step_index",
+        "last_outcome",
+        "current_kind"
+      ],
+      "documented": [
+        "difficulty_estimate",
+        "cues",
+        "remaining_compute",
+        "remaining_calls",
+        "remaining_tools",
+        "remaining_memory",
+        "step_index",
+        "last_outcome",
+        "current_kind"
+      ]
+    },
+    "hidden_access": {
+      "ok": true,
+      "hits": []
+    },
+    "utility": {
+      "ok": true,
+      "max_diff": 0.0,
+      "lambda_c": 0.02,
+      "lambda_l": 0.001,
+      "lambda_f": 0.1
+    },
+    "tuning": {
+      "ok": true,
+      "n_eval_max": 24,
+      "products": {
+        "fix_pipeline": 24,
+        "heuristic_cue": 24,
+        "adaptive_contextual": 24,
+        "adaptive_full_budget": 24,
+        "budget_aware_greedy": 24,
+        "adaptive_frozen": 24,
+        "adaptive_online": 24,
+        "random_uniform": 24
+      },
+      "split": "val"
+    },
+    "preregistration": {
+      "ok": true,
+      "checks": {
+        "primary_endpoint_E_J": true,
+        "primary_contrast_exists": true,
+        "qualifying_contrast_exists": true,
+        "family_names_are_contrasts": true,
+        "family_size_2": true,
+        "secondary_family_size_2": true,
+        "seeds_match": true,
+        "frozen_consistent": true,
+        "qualifying_criterion_set": true
+      },
+      "family_size": 2,
+      "secondary_family_size": 2,
+      "status": "frozen",
+      "frozen": true,
+      "qualifying_criterion": "superiority"
+    },
+    "adaptive_features": {
+      "ok": true,
+      "features": [
+        "bias",
+        "cue",
+        "inv_cost",
+        "difficulty",
+        "step",
+        "remaining",
+        "budget_after",
+        "stop",
+        "last_failure",
+        "fail_x_cue",
+        "fail_x_cost",
+        "fail_x_stop"
+      ],
+      "note": "特征只来自 Observation；不含需求链、成败抽样与评估器内部状态"
+    }
+  },
+  "fairness": {
+    "budget_equality": {
+      "ok": true,
+      "arms": [
+        "fix_pipeline",
+        "heuristic_cue",
+        "budget_aware_greedy",
+        "random_uniform"
+      ],
+      "budget": [
+        12,
+        8,
+        2,
+        4,
+        0
+      ],
+      "violations": []
+    },
+    "execution_usage": {
+      "ok": true,
+      "usage": {
+        "fix_pipeline": {
+          "E_C": 3.69,
+          "SR": 0.19,
+          "mean_calls": 2.76,
+          "violation_rate": 0.0
+        },
+        "heuristic_cue": {
+          "E_C": 7.94,
+          "SR": 0.37,
+          "mean_calls": 5.43,
+          "violation_rate": 0.0
+        },
+        "budget_aware_greedy": {
+          "E_C": 7.06,
+          "SR": 0.35,
+          "mean_calls": 5.62,
+          "violation_rate": 0.0
+        },
+        "random_uniform": {
+          "E_C": 2.89,
+          "SR": 0.06,
+          "mean_calls": 1.72,
+          "violation_rate": 0.0
+        }
+      }
+    },
+    "training_cost": {
+      "ok": true,
+      "tuning_runs_per_simple_arm": 4800,
+      "simple_arms_total_tuning_runs": 28800,
+      "adaptive_primary_episodes": 200,
+      "adaptive_primary_training_runs": 4800,
+      "adaptive_full_episodes": 5000,
+      "adaptive_full_training_runs": 120000,
+      "ratio_full_to_primary": 25.0,
+      "equal_to_tuning": true,
+      "disclosure": "主臂训练量与简单臂调参量相等；full 预算臂单列为敏感性分析，不进确认性族"
+    }
+  },
+  "ok": true
+}

@@ -1,0 +1,4 @@
+numpy>=1.26
+pyyaml>=6.0
+# optional, only for building the Word draft
+python-docx>=1.1

@@ -1,0 +1,56 @@
+{
+  "tasks": 400,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cells": {
+    "E0_C0": {
+      "J": 0.2104225,
+      "checks": 0,
+      "quick_uses": 0,
+      "deep_uses": 0,
+      "depth_hist": {
+        "0": 2000
+      },
+      "consistency_final": 0.5
+    },
+    "E1_C0": {
+      "J": 0.13847449999999997,
+      "checks": 2000,
+      "quick_uses": 1797,
+      "deep_uses": 1423,
+      "depth_hist": {
+        "0": 130,
+        "1": 672,
+        "2": 1198
+      },
+      "consistency_final": 0.7126137827354164
+    },
+    "E0_C1": {
+      "J": 0.208714,
+      "checks": 0,
+      "quick_uses": 0,
+      "deep_uses": 0,
+      "depth_hist": {
+        "0": 2000
+      },
+      "consistency_final": 0.5
+    },
+    "E1_C1": {
+      "J": 0.139316,
+      "checks": 2000,
+      "quick_uses": 2415,
+      "deep_uses": 1567,
+      "depth_hist": {
+        "0": 164,
+        "1": 774,
+        "2": 1062
+      },
+      "consistency_final": 0.46414167482007224
+    }
+  }
+}

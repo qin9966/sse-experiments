@@ -1,0 +1,103 @@
+{
+  "tasks": 60,
+  "cells": {
+    "V0_C0": {
+      "verify_events": 114,
+      "branches": {
+        "verify_no_change": 114
+      },
+      "changed": 0,
+      "J": 0.19525000000000006,
+      "trust_reads": []
+    },
+    "V0_C1": {
+      "verify_events": 110,
+      "branches": {
+        "verify_no_change": 110
+      },
+      "changed": 0,
+      "J": 0.26614166666666667,
+      "trust_reads": []
+    },
+    "V1a_C0": {
+      "verify_events": 114,
+      "branches": {
+        "retry_alt": 114
+      },
+      "changed": 114,
+      "J": 0.20295,
+      "trust_reads": []
+    },
+    "V1a_C1": {
+      "verify_events": 110,
+      "branches": {
+        "retry_alt": 110
+      },
+      "changed": 110,
+      "J": 0.23665833333333333,
+      "trust_reads": []
+    },
+    "V1b_C0": {
+      "verify_events": 114,
+      "branches": {
+        "verify_no_change": 114
+      },
+      "changed": 0,
+      "J": 0.19525000000000006,
+      "trust_reads": []
+    },
+    "V1b_C1": {
+      "verify_events": 110,
+      "branches": {
+        "verify_no_change": 110
+      },
+      "changed": 0,
+      "J": 0.26614166666666667,
+      "trust_reads": []
+    },
+    "V2_C0": {
+      "verify_events": 114,
+      "branches": {
+        "retry_alt": 114
+      },
+      "changed": 114,
+      "J": 0.20295,
+      "trust_reads": [
+        {
+          "task": 40,
+          "trust": 0.05299567897181438,
+          "prefer_verify": false,
+          "decision_changed": false
+        },
+        {
+          "task": 40,
+          "trust": 0.05296247558730072,
+          "prefer_verify": false,
+          "decision_changed": false
+        }
+      ]
+    },
+    "V2_C1": {
+      "verify_events": 110,
+      "branches": {
+        "retry_alt": 110
+      },
+      "changed": 110,
+      "J": 0.23665833333333333,
+      "trust_reads": [
+        {
+          "task": 40,
+          "trust": 0.34447727089576724,
+          "prefer_verify": false,
+          "decision_changed": false
+        },
+        {
+          "task": 40,
+          "trust": 0.2253166933467791,
+          "prefer_verify": false,
+          "decision_changed": false
+        }
+      ]
+    }
+  }
+}

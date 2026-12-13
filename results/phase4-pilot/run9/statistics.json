@@ -1,0 +1,440 @@
+{
+  "run_id": "20261024T131012Z",
+  "split": "dev",
+  "n_seeds": 10,
+  "n_tasks": 400,
+  "config_hashes": {
+    "base": "96ca6266beddfae813063dcc5f1cbc3104632f5f83c0be65f18905b83f86f0d0",
+    "structure_extended": "120302ead50c9743fa86fce76731c26e6d3ab708277dc451489d9b61e9c501e2"
+  },
+  "cell_means": {
+    "000": 0.217845,
+    "001": 0.217845,
+    "010": 0.23134800000000003,
+    "011": 0.2565715,
+    "100": 0.217845,
+    "101": 0.217845,
+    "110": 0.22790250000000004,
+    "111": 0.2536695
+  },
+  "effects": {
+    "S": -0.0015868749999999876,
+    "C": 0.024527875000000005,
+    "E": 0.012747625000000012,
+    "SxC": -0.0015868750000000431,
+    "SxE": 0.00013587499999997976,
+    "CxE": 0.012747625000000012,
+    "SxCxE": 0.00013587499999997976
+  },
+  "prereg": {
+    "frozen": true,
+    "status": "frozen",
+    "frozen_at": "2026-10-22",
+    "primary_endpoint": "mean_J",
+    "effects_family": [
+      "S",
+      "C",
+      "E",
+      "SxC",
+      "SxE",
+      "CxE",
+      "SxCxE"
+    ],
+    "delta_min_j": 0.05,
+    "delta_eq_j": 0.025,
+    "alpha": 0.05,
+    "n_seeds": 30,
+    "seeds": [],
+    "freeze_note": "冻结于 2026-10-22、test6 之前。S=结构可塑性（同一 7 能力池内按块难度估计启用/停用 verify_strict），C=自适应调度 vs 固定管线，E=修复后的在线更新（fail_x_*、每种子重置）。 机制验收（dev，10 种子）：S 切换 40 次、S=0 无切换；n=30 由 sd 最大者（C 0.0235×1.25） 按 δ_min=0.05、δ_eq=0.025 计算。环境固定 difficulty_shift/40；8 配置共享任务与预算。\n"
+  },
+  "effects_ci": {
+    "S": {
+      "estimate": {
+        "mean": -0.0015868750000000043,
+        "lo": -0.002939860937499989,
+        "hi": -0.00011398593750000594,
+        "n": 10
+      },
+      "p": 0.07179282071792821,
+      "sd": 0.002443922912325368
+    },
+    "C": {
+      "estimate": {
+        "mean": 0.024527874999999987,
+        "lo": 0.012472971874999997,
+        "hi": 0.03654758437499999,
+        "n": 10
+      },
+      "p": 0.0071992800719928,
+      "sd": 0.020606164773355244
+    },
+    "E": {
+      "estimate": {
+        "mean": 0.012747624999999999,
+        "lo": 0.007356099999999995,
+        "hi": 0.01798735781250001,
+        "n": 10
+      },
+      "p": 0.0045995400459954,
+      "sd": 0.00913187260597008
+    },
+    "SxC": {
+      "estimate": {
+        "mean": -0.0015868750000000236,
+        "lo": -0.002939860937500011,
+        "hi": -0.00011398593750002295,
+        "n": 10
+      },
+      "p": 0.07179282071792821,
+      "sd": 0.0024439229123253575
+    },
+    "SxE": {
+      "estimate": {
+        "mean": 0.0001358749999999992,
+        "lo": -0.001040356250000004,
+        "hi": 0.001214351562500008,
+        "n": 10
+      },
+      "p": 0.8291170882911709,
+      "sd": 0.0019541965438370015
+    },
+    "CxE": {
+      "estimate": {
+        "mean": 0.012747624999999999,
+        "lo": 0.007356099999999995,
+        "hi": 0.01798735781250001,
+        "n": 10
+      },
+      "p": 0.0045995400459954,
+      "sd": 0.00913187260597008
+    },
+    "SxCxE": {
+      "estimate": {
+        "mean": 0.0001358749999999992,
+        "lo": -0.001040356250000004,
+        "hi": 0.001214351562500008,
+        "n": 10
+      },
+      "p": 0.8291170882911709,
+      "sd": 0.0019541965438370015
+    }
+  },
+  "switches": [
+    {
+      "config": "100",
+      "seed": 0,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 1,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 2,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 3,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 4,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 5,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 6,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 7,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 8,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "100",
+      "seed": 9,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 0,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 1,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 2,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 3,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 4,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 5,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 6,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 7,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 8,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "101",
+      "seed": 9,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 0,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 1,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 2,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 3,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 4,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 5,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 6,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 7,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 8,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "110",
+      "seed": 9,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 0,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 1,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 2,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 3,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 4,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 5,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 6,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 7,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 8,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    },
+    {
+      "config": "111",
+      "seed": 9,
+      "block": 9,
+      "to": "on",
+      "trigger_mean_estimate": 4.05
+    }
+  ],
+  "n_switches": 40,
+  "est_threshold": 4.0,
+  "accounting": {
+    "000": {
+      "E_C": 8.555000000000001,
+      "SR": 0.3975
+    },
+    "001": {
+      "E_C": 8.555000000000001,
+      "SR": 0.3975
+    },
+    "010": {
+      "E_C": 8.161999999999999,
+      "SR": 0.40275
+    },
+    "011": {
+      "E_C": 8.2585,
+      "SR": 0.43
+    },
+    "100": {
+      "E_C": 8.555000000000001,
+      "SR": 0.3975
+    },
+    "101": {
+      "E_C": 8.555000000000001,
+      "SR": 0.3975
+    },
+    "110": {
+      "E_C": 8.209,
+      "SR": 0.40025000000000005
+    },
+    "111": {
+      "E_C": 8.3035,
+      "SR": 0.42799999999999994
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "config_hash": "85c1699937ce2a608611ef87dfe48ce28a582ae03213d30de1757f0e7734d270",
+  "raw": {
+    "schema_version": "0.1",
+    "meta": {
+      "name": "ccse-v0",
+      "description": "能力链合成环境 v0：隐藏需求链 + 噪声线索 + 抽象计量",
+      "created": "2026-10",
+      "calibration_status": "uncalibrated",
+      "calibration_note": "起始值使成功率大致落在 0.15–0.85；真实落点必须由 pilot 用 dev 种子确认， 并据 SSE_THEORY §8 的头寸检查决定是否调整 cue_accuracy 或难度跨度。\n"
+    },
+    "capabilities": [
+      {
+        "name": "retrieve",
+        "kind": "retrieve",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 2.6,
+        "gamma": 0.3,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "plan",
+        "kind": "plan",
+        "cost": 2,
+        "latency_ticks": 2,
+        "alpha": 2.2,
+        "gamma": 0.35,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "reason",
+        "kind": "reason",
+        "cost": 2,
+        "latency_ticks": 2,
+        "alpha": 2.4,
+        "gamma": 0.35,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "verify",
+        "kind": "verify",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 3.0,
+        "gamma": 0.25,
+        "deps": [
+          "reason"
+        ],
+        "max_calls": 12
+      },
+      {
+        "name": "memory",
+        "kind": "memory",
+        "cost": 1,
+        "latency_ticks": 1,
+        "alpha": 2.8,
+        "gamma": 0.3,
+        "deps": [],
+        "max_calls": 12
+      },
+      {
+        "name": "tool",
+        "kind": "tool",
+        "cost": 3,
+        "latency_ticks": 3,
+        "alpha": 1.8,
+        "gamma": 0.45,
+        "deps": [
+          "plan"
+        ],
+        "max_calls": 12
+      }
+    ],
+    "tasks": {
+      "difficulty_levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "difficulty_weights": [
+        0.15,
+        0.2,
+        0.25,
+        0.22,
+        0.18
+      ],
+      "chain_length": {
+        "base": 1,
+        "per_levels": 2,
+        "max": 3
+      },
+      "cue_accuracy": 0.8,
+      "difficulty_noise": 0,
+      "horizon": {
+        "base": 6,
+        "per_difficulty": 1
+      },
+      "feedback": "binary"
+    },
+    "budget": {
+      "scale": 1.0,
+      "compute_units": 12,
+      "module_calls": 8,
+      "tool_calls": 2,
+      "memory_slots": 4,
+      "interactions": 0,
+      "ticks_cap": null
+    },
+    "structure": {
+      "capability_count": 6
+    },
+    "splits": {
+      "dev": {
+        "size": 400,
+        "seed_base": 110000
+      },
+      "val": {
+        "size": 600,
+        "seed_base": 220000
+      },
+      "test": {
+        "size": 500,
+        "seed_base": 330000
+      }
+    },
+    "nonstationarity": {
+      "mode": "stationary",
+      "switch_every_tasks": 50,
+      "drift": "cue_permutation",
+      "difficulty_shift": 0
+    },
+    "utility": {
+      "lambda_c": 0.02,
+      "lambda_l": 0.001,
+      "lambda_f": 0.1
+    }
+  },
+  "budget": [
+    12,
+    8,
+    2,
+    4,
+    0
+  ],
+  "capabilities": [
+    "retrieve",
+    "plan",
+    "reason",
+    "verify",
+    "memory",
+    "tool"
+  ],
+  "enabled_capability_count": 6,
+  "feedback": "binary",
+  "utility": {
+    "lambda_c": 0.02,
+    "lambda_l": 0.001,
+    "lambda_f": 0.1
+  },
+  "extra": {
+    "smoke": {
+      "full": false
+    }
+  }
+}

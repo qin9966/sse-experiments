@@ -1,0 +1,96 @@
+{
+  "config_hash": "2a8b58313f85a23eca564d6589bd05537c0c1097f42bd32a68ae31efe4529045",
+  "split": "dev",
+  "n_tasks": 400,
+  "seeds": 5,
+  "arms": {
+    "fix_pipeline": {
+      "n": 2000,
+      "SR": 0.1975,
+      "E_J": 0.12079749999999999,
+      "E_C": 3.6525,
+      "E_L": 3.6525,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.304375,
+      "cost_per_success": 18.493670886075947,
+      "partial": 0.2916666666666667,
+      "steps": 2.7325
+    },
+    "heuristic_cue": {
+      "n": 2000,
+      "SR": 0.4325,
+      "E_J": 0.2729525,
+      "E_C": 7.5975,
+      "E_L": 7.5975,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.633125,
+      "cost_per_success": 17.566473988439306,
+      "partial": 0.55125,
+      "steps": 5.3225
+    },
+    "budget_aware_greedy": {
+      "n": 2000,
+      "SR": 0.425,
+      "E_J": 0.2847725,
+      "E_C": 6.6775,
+      "E_L": 6.6775,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.5564583333333334,
+      "cost_per_success": 15.711764705882354,
+      "partial": 0.54375,
+      "steps": 5.375
+    },
+    "random_uniform": {
+      "n": 2000,
+      "SR": 0.0805,
+      "E_J": 0.021227499999999996,
+      "E_C": 2.8225,
+      "E_L": 2.8225,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.23520833333333335,
+      "cost_per_success": 35.06211180124223,
+      "partial": 0.14125,
+      "steps": 1.689
+    },
+    "oracle": {
+      "n": 400,
+      "SR": 0.965,
+      "E_J": 0.883415,
+      "E_C": 3.885,
+      "E_L": 3.885,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.32375,
+      "cost_per_success": 4.025906735751295,
+      "partial": 0.9820833333333333,
+      "steps": 2.445
+    },
+    "adaptive_contextual": {
+      "n": 2000,
+      "SR": 0.4565,
+      "E_J": 0.2992625,
+      "E_C": 7.4875,
+      "E_L": 7.4875,
+      "violation_rate": 0.0,
+      "budget_utilization": 0.6239583333333334,
+      "cost_per_success": 16.40197152245345,
+      "partial": 0.5860833333333334,
+      "steps": 5.693
+    }
+  },
+  "headroom": {
+    "ok": true,
+    "oracle_SR": 0.9711758435825039,
+    "best_simple_SR": 0.5351070984600361,
+    "H_SR": 0.43606874512246774,
+    "lo": 0.39152875469861326,
+    "hi": 0.4809353726810092,
+    "n_tasks": 400
+  },
+  "adaptive_params": {
+    "learning_rate": 0.1,
+    "l2": 0.0,
+    "max_depth": 2,
+    "feature_mode": "with_last_outcome",
+    "n_params": 9
+  }
+}
